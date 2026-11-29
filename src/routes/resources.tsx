@@ -157,7 +157,8 @@ function ResourcesPage() {
     if (!user) return needAccount("save resources");
     const isSaved = saved.has(r.id);
     const next = new Set(saved);
-    isSaved ? next.delete(r.id) : next.add(r.id);
+    if (isSaved) next.delete(r.id);
+    else next.add(r.id);
     setSaved(next);
     setRows((rs) =>
       rs.map((x) =>

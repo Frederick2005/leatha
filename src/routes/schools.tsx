@@ -9,9 +9,7 @@ import { Building2, Check, X, Clock, BadgeCheck } from "lucide-react";
 
 export const Route = createFileRoute("/schools")({
   head: () => ({ meta: [{ title: "Schools — Leatha" }] }),
-  component: () => (
-    <SchoolsPage />
-  ),
+  component: () => <SchoolsPage />,
 });
 
 interface School {

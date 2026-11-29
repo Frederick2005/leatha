@@ -17,16 +17,18 @@ function DailyPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const today = new Date().toISOString().slice(0, 10);
-    void supabase
-      .from("arena_daily_challenges")
-      .select("for_date, bonus_points, arena_challenges(slug,title,description,difficulty)")
-      .eq("for_date", today)
-      .maybeSingle()
-      .then(({ data }) => {
-        setDaily(data as unknown as Daily | null);
-        setLoading(false);
-      });
+    const today = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10); /* Kampala date */
+    void (async () => {
+      // Make sure today has a challenge picked, then read it.
+      await supabase.rpc("ensure_daily_challenge" as never);
+      const { data } = await supabase
+        .from("arena_daily_challenges")
+        .select("for_date, bonus_points, arena_challenges(slug,title,description,difficulty)")
+        .eq("for_date", today)
+        .maybeSingle();
+      setDaily(data as unknown as Daily | null);
+      setLoading(false);
+    })();
   }, []);
 
   return (

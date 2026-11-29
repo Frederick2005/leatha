@@ -40,9 +40,7 @@ interface FeedLesson {
 }
 
 function FeedRoute() {
-  return (
-    <FeedPage />
-  );
+  return <FeedPage />;
 }
 
 function FeedPage() {

@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { DynamicSelect } from "@/components/dynamic-select";
 import { BadgeCheck, CheckCircle2, Circle, X } from "lucide-react";
 import { LANGUAGES, LEVELS } from "@/lib/taxonomy";
+import { VerificationDialog } from "@/components/verification-dialog";
 
 export const Route = createFileRoute("/teacher/profile")({
   head: () => ({ meta: [{ title: "Edit Teacher Profile — Leatha" }] }),
@@ -131,20 +132,7 @@ function TeacherProfileEdit() {
   const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-  const requestVerification = async () => {
-    if (!user) return;
-    const { error } = await supabase.from("teacher_verifications").insert({
-      user_id: user.id,
-      status: "pending",
-      message: "Teacher requested verification from profile page",
-    });
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    setVerification("pending");
-    toast.success("Verification requested. An admin will review it.");
-  };
+  const [verifyOpen, setVerifyOpen] = useState(false);
 
   const checklist = [
     { done: subjects.length > 0, label: "Add at least one subject" },
@@ -200,16 +188,22 @@ function TeacherProfileEdit() {
               <BadgeCheck className="h-4 w-4" /> Verified teacher
             </span>
           ) : verification === "pending" ? (
-            <span className="text-sm text-muted-foreground">
-              Verification request pending review
+            <span className="text-sm rounded-md bg-amber-500/10 text-amber-700 px-3 py-1.5">
+              Request sent. An admin is reviewing your details.
             </span>
           ) : (
-            <Button type="button" size="sm" variant="outline" onClick={requestVerification}>
-              {verification === "rejected" ? "Request verification again" : "Request verification"}
+            <Button type="button" size="sm" variant="outline" onClick={() => setVerifyOpen(true)}>
+              {verification === "rejected" ? "Apply again" : "Get verified"}
             </Button>
           )}
         </div>
       </div>
+
+      <VerificationDialog
+        open={verifyOpen}
+        onOpenChange={setVerifyOpen}
+        onSubmitted={() => setVerification("pending")}
+      />
 
       <form onSubmit={save} className="mt-6 space-y-5">
         <div className="space-y-1.5">
