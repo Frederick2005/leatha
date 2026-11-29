@@ -14,9 +14,7 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/explore")({
   validateSearch: (search) => searchSchema.parse(search),
-  component: () => (
-    <ExplorePage />
-  ),
+  component: () => <ExplorePage />,
 });
 
 interface FeedLesson {

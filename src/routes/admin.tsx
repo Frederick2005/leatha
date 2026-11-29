@@ -1571,7 +1571,31 @@ function VerificationsPanel() {
           {
             title: "Message",
             dataIndex: "message",
-            render: (v: string | null) => v ?? <Text type="secondary">—</Text>,
+            render: (v: string | null) => {
+              if (!v) return <Text type="secondary">—</Text>;
+              const m = v.match(/Certificate file: (\S+\/verification\/\S+)/);
+              const text = v.replace(/Certificate file: .*$/m, "").trim();
+              return (
+                <div style={{ whiteSpace: "pre-wrap" }}>
+                  {text}
+                  {m && (
+                    <div>
+                      <a
+                        onClick={async () => {
+                          const { data } = await supabase.storage
+                            .from("documents")
+                            .createSignedUrl(m[1], 120);
+                          if (data) window.open(data.signedUrl, "_blank", "noopener");
+                          else message.error("Could not open the certificate");
+                        }}
+                      >
+                        View certificate
+                      </a>
+                    </div>
+                  )}
+                </div>
+              );
+            },
           },
           {
             title: "Status",

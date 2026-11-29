@@ -5,9 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { UserAvatar } from "@/components/user-avatar";
 
 export const Route = createFileRoute("/leaderboard")({
-  component: () => (
-    <LeaderboardPage />
-  ),
+  component: () => <LeaderboardPage />,
 });
 
 interface Row {

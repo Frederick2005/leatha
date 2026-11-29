@@ -54,6 +54,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Toaster } from "@/components/ui/sonner";
+import { NotificationBell } from "@/components/notification-bell";
 import { BackForwardNav } from "@/components/back-forward-nav";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -426,6 +427,7 @@ export function AppShell() {
             </div>
             <div className="flex-1 sm:hidden" />
 
+            {user && <NotificationBell />}
             {!loading &&
               (user ? (
                 <DropdownMenu>

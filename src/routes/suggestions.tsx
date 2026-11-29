@@ -17,9 +17,7 @@ import { SuggestionCard, type SuggestionRow } from "@/components/suggestion-card
 import { trackEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/suggestions")({
-  component: () => (
-    <SuggestionsFeed />
-  ),
+  component: () => <SuggestionsFeed />,
 });
 
 const SORTS = [
