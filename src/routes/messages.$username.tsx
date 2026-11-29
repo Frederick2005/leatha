@@ -1,3 +1,5 @@
+import { CHAT_ENABLED } from "@/lib/features";
+import { ChatLocked } from "@/components/chat-locked";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,9 +36,13 @@ const MAX_FILES = 6;
 
 export const Route = createFileRoute("/messages/$username")({
   component: () => (
-    <RequireAuth>
-      <ThreadPage />
-    </RequireAuth>
+    CHAT_ENABLED ? (
+      <RequireAuth>
+        <ThreadPage />
+      </RequireAuth>
+    ) : (
+      <ChatLocked />
+    )
   ),
 });
 

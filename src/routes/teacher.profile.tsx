@@ -10,7 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DynamicSelect } from "@/components/dynamic-select";
-import { X } from "lucide-react";
+import { BadgeCheck, CheckCircle2, Circle, X } from "lucide-react";
+import { LANGUAGES, LEVELS } from "@/lib/taxonomy";
 
 export const Route = createFileRoute("/teacher/profile")({
   head: () => ({ meta: [{ title: "Edit Teacher Profile — Leatha" }] }),
@@ -39,17 +40,49 @@ function TeacherProfileEdit() {
   const [rate, setRate] = useState("");
   const [tz, setTz] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
   const [experience, setExperience] = useState("0");
+  const [levels, setLevels] = useState<string[]>([]);
+  const [languages, setLanguages] = useState<string[]>(["English"]);
+  const [verification, setVerification] = useState<"none" | "pending" | "approved" | "rejected">(
+    "none",
+  );
+  const [hasAvailability, setHasAvailability] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     void (async () => {
-      const { data, error } = await supabase
+      const { data: raw, error } = await supabase
         .from("teacher_profiles")
-        .select("*")
+        .select(
+          "bio_long, subjects, hourly_rate_cents, timezone, years_experience, levels, languages" as "*",
+        )
         .eq("user_id", user.id)
         .maybeSingle();
+      const data = raw as unknown as {
+        bio_long: string | null;
+        subjects: string[] | null;
+        hourly_rate_cents: number | null;
+        timezone: string | null;
+        years_experience: number | null;
+        levels: string[] | null;
+        languages: string[] | null;
+      } | null;
+      const [{ data: ver }, { count: avail }] = await Promise.all([
+        supabase
+          .from("teacher_verifications")
+          .select("status")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("teacher_availability")
+          .select("id", { count: "exact", head: true })
+          .eq("teacher_id", user.id),
+      ]);
+      setVerification((ver?.status as typeof verification | undefined) ?? "none");
+      setHasAvailability((avail ?? 0) > 0);
       if (error) toast.error(`Could not load teacher profile: ${error.message}`);
       if (data) {
         setBio(data.bio_long ?? "");
@@ -57,6 +90,8 @@ function TeacherProfileEdit() {
         setRate(((data.hourly_rate_cents ?? 0) / 100).toString());
         setTz(data.timezone ?? tz);
         setExperience(String(data.years_experience ?? 0));
+        setLevels(data.levels ?? []);
+        setLanguages(data.languages?.length ? data.languages : ["English"]);
       }
       setLoading(false);
     })();
@@ -80,7 +115,9 @@ function TeacherProfileEdit() {
         hourly_rate_cents: Math.round(Number(rate || 0) * 100),
         timezone: tz,
         years_experience: Number(experience || 0),
-      },
+        levels,
+        languages,
+      } as never,
       { onConflict: "user_id" },
     );
     setBusy(false);
@@ -90,6 +127,33 @@ function TeacherProfileEdit() {
     }
     toast.success("Teacher profile saved");
   };
+
+  const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
+    set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+  const requestVerification = async () => {
+    if (!user) return;
+    const { error } = await supabase.from("teacher_verifications").insert({
+      user_id: user.id,
+      status: "pending",
+      message: "Teacher requested verification from profile page",
+    });
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setVerification("pending");
+    toast.success("Verification requested. An admin will review it.");
+  };
+
+  const checklist = [
+    { done: subjects.length > 0, label: "Add at least one subject" },
+    { done: Number(rate) > 0, label: "Set your hourly rate" },
+    { done: levels.length > 0, label: "Choose the levels you teach" },
+    { done: bio.trim().length >= 30, label: "Write a short bio (30+ characters)" },
+    { done: hasAvailability, label: "Add your weekly availability" },
+    { done: verification === "approved", label: "Get verified" },
+  ];
 
   if (!profile) return null;
   if (profile.account_type !== "teacher") {
@@ -110,6 +174,42 @@ function TeacherProfileEdit() {
       <p className="text-sm text-muted-foreground mt-1">
         This information is shown to students on your public profile and in Find Teachers.
       </p>
+
+      <div className="mt-4 rounded-xl border border-border bg-card p-4">
+        <p className="text-sm font-medium">
+          Profile checklist ({checklist.filter((c) => c.done).length}/{checklist.length})
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Students can book you once you have a subject and an hourly rate.
+        </p>
+        <ul className="mt-2 grid sm:grid-cols-2 gap-1 text-sm">
+          {checklist.map((c) => (
+            <li key={c.label} className="flex items-center gap-2">
+              {c.done ? (
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              ) : (
+                <Circle className="h-4 w-4 text-muted-foreground" />
+              )}
+              <span className={c.done ? "text-muted-foreground line-through" : ""}>{c.label}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3 flex items-center gap-3">
+          {verification === "approved" ? (
+            <span className="text-sm text-emerald-600 flex items-center gap-1">
+              <BadgeCheck className="h-4 w-4" /> Verified teacher
+            </span>
+          ) : verification === "pending" ? (
+            <span className="text-sm text-muted-foreground">
+              Verification request pending review
+            </span>
+          ) : (
+            <Button type="button" size="sm" variant="outline" onClick={requestVerification}>
+              {verification === "rejected" ? "Request verification again" : "Request verification"}
+            </Button>
+          )}
+        </div>
+      </div>
 
       <form onSubmit={save} className="mt-6 space-y-5">
         <div className="space-y-1.5">
@@ -143,6 +243,38 @@ function TeacherProfileEdit() {
               ))}
             </div>
           )}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label>Levels you teach</Label>
+          <div className="flex flex-wrap gap-2">
+            {LEVELS.map((l) => (
+              <button
+                key={l}
+                type="button"
+                onClick={() => toggle(levels, setLevels, l)}
+                className={`text-xs px-3 py-1.5 rounded-full border ${levels.includes(l) ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground"}`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label>Languages you teach in</Label>
+          <div className="flex flex-wrap gap-2">
+            {LANGUAGES.map((l) => (
+              <button
+                key={l}
+                type="button"
+                onClick={() => toggle(languages, setLanguages, l)}
+                className={`text-xs px-3 py-1.5 rounded-full border ${languages.includes(l) ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground"}`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4">

@@ -62,6 +62,19 @@ export function TeacherDashboardContent() {
     rating_avg: number;
     rating_count: number;
   } | null>(null);
+  const [incomplete, setIncomplete] = useState(false);
+  useEffect(() => {
+    if (!user) return;
+    void supabase
+      .from("teacher_directory" as never)
+      .select("profile_complete")
+      .eq("user_id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        const d = data as { profile_complete?: boolean } | null;
+        setIncomplete(!d || !d.profile_complete);
+      });
+  }, [user]);
   const [docs, setDocs] = useState<DocRow[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
 
@@ -79,11 +92,7 @@ export function TeacherDashboardContent() {
             .in("status", ["pending", "confirmed"])
             .order("starts_at", { ascending: true })
             .limit(5),
-          supabase
-            .from("teacher_profiles")
-            .select("students_count, total_earnings_cents, rating_avg, rating_count")
-            .eq("user_id", user.id)
-            .maybeSingle(),
+          supabase.rpc("my_teacher_stats" as never).maybeSingle(),
           supabase
             .from("documents")
             .select("id, title, file_size_bytes, created_at")
@@ -140,6 +149,17 @@ export function TeacherDashboardContent() {
 
   return (
     <div className="flex-1 p-4 sm:p-6 max-w-6xl mx-auto w-full space-y-6">
+      {incomplete && (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 flex items-center justify-between gap-3 flex-wrap">
+          <p className="text-sm">
+            Students can't book you yet. Add your subjects, hourly rate, availability and a short
+            bio to appear in Find Teachers.
+          </p>
+          <Link to="/teacher/profile" className="text-sm font-medium text-primary hover:underline">
+            Complete profile
+          </Link>
+        </div>
+      )}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-xl font-semibold">

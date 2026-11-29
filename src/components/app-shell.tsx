@@ -2,6 +2,8 @@ import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   type LucideIcon,
   Home,
+  Library,
+  Lock,
   BookOpen,
   MessagesSquare,
   Sparkles,
@@ -35,6 +37,7 @@ import {
   Lightbulb,
   School,
 } from "lucide-react";
+import { CHAT_ENABLED } from "@/lib/features";
 import { LeathaLogo } from "@/components/leatha-logo";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/providers/auth-provider";
@@ -58,12 +61,18 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 
 const baseNav = [
   { to: "/dashboard-route" as const, label: "Dashboard", icon: Home, auth: true },
-  { to: "/find-teachers" as const, label: "Find Teachers", icon: Users, auth: true },
+  { to: "/find-teachers" as const, label: "Find Teachers", icon: Users, auth: false },
   { to: "/appointments" as const, label: "Appointments", icon: CalendarDays, auth: true },
-  { to: "/messages" as const, label: "Messages", icon: MessagesSquare, auth: true },
+  {
+    to: "/messages" as const,
+    label: CHAT_ENABLED ? "Messages" : "Chat (soon)",
+    icon: CHAT_ENABLED ? MessagesSquare : Lock,
+    auth: false,
+  },
   { to: "/documents" as const, label: "Documents", icon: FileText, auth: true },
   { to: "/feed" as const, label: "Feed", icon: Sparkles, auth: false },
   { to: "/explore" as const, label: "Explore", icon: BookOpen, auth: false },
+  { to: "/resources" as const, label: "Resources", icon: Library, auth: false },
   { to: "/arena" as const, label: "Arena", icon: Swords, auth: false },
   { to: "/leaderboard" as const, label: "Leaderboard", icon: Trophy, auth: false },
   { to: "/suggestions" as const, label: "Suggestions", icon: Lightbulb, auth: false },
