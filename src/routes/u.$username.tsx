@@ -1,4 +1,3 @@
-import { CHAT_ENABLED } from "@/lib/features";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useMemo } from "react";
 import {
@@ -158,10 +157,7 @@ function ProfilePage() {
             .eq("followee_id", p.id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
-      supabase
-        .from("arena_attempts")
-        .select("status, arena_challenges(tags)")
-        .eq("user_id", p.id),
+      supabase.from("arena_attempts").select("status, arena_challenges(tags)").eq("user_id", p.id),
       supabase
         .from("endorsements")
         .select(
@@ -411,13 +407,13 @@ function ProfilePage() {
                   >
                     {following ? "Following" : "Follow"}
                   </Button>
-                  {CHAT_ENABLED && (
+                  {
                     <Button asChild variant="outline" size="sm">
                       <Link to="/messages/$username" params={{ username: profile.username }}>
                         <MsgIcon className="h-4 w-4 mr-1.5" /> Message
                       </Link>
                     </Button>
-                  )}
+                  }
                 </>
               ) : null}
               <Button onClick={share} variant="ghost" size="sm">

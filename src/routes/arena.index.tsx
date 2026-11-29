@@ -227,8 +227,9 @@ function ArenaHome() {
             icon={<Swords className="h-5 w-5" />}
             title="1v1 Battle"
             description="Challenge a friend. Same challenge, first to solve wins."
-            badge="Coming Soon"
-            disabled
+            badge="Open now"
+            to="/arena/battles"
+            cta="Open battles"
           />
           <CompetitionCard
             color="purple"

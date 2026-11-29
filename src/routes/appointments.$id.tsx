@@ -1,4 +1,3 @@
-import { CHAT_ENABLED } from "@/lib/features";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
@@ -198,13 +197,13 @@ function ApptDetail() {
           {!isTeacher && appt.status === "pending" && (
             <PayDialog appointment={appt} onPaid={load} />
           )}
-          {CHAT_ENABLED && (
+          {
             <Button asChild variant="outline">
               <Link to="/messages/$username" params={{ username: counterpart?.username ?? "" }}>
                 Message
               </Link>
             </Button>
-          )}
+          }
         </div>
       </div>
 
