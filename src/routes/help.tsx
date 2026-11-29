@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { LifeBuoy, Mail, BookOpen, PlayCircle } from "lucide-react";
@@ -104,30 +104,30 @@ function HelpPage() {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
-        <a
-          href="#"
+        <Link
+          to="/explore"
           className="rounded-2xl border border-border bg-card p-5 hover:border-primary/40 transition-colors flex items-start gap-3"
         >
           <BookOpen className="h-5 w-5 text-primary mt-0.5" />
           <div>
-            <div className="font-semibold">Documentation</div>
+            <div className="font-semibold">Lessons</div>
             <div className="text-xs text-muted-foreground">
-              Guides, how-tos, and platform reference.
+              Learn from lessons written by teachers and students.
             </div>
           </div>
-        </a>
-        <a
-          href="#"
+        </Link>
+        <Link
+          to="/resources"
           className="rounded-2xl border border-border bg-card p-5 hover:border-primary/40 transition-colors flex items-start gap-3"
         >
           <PlayCircle className="h-5 w-5 text-primary mt-0.5" />
           <div>
-            <div className="font-semibold">Tutorial Videos</div>
+            <div className="font-semibold">Resources</div>
             <div className="text-xs text-muted-foreground">
-              Short walkthroughs to get productive fast.
+              Notes, past papers and study materials.
             </div>
           </div>
-        </a>
+        </Link>
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-5">

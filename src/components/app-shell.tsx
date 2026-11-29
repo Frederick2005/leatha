@@ -3,7 +3,6 @@ import {
   type LucideIcon,
   Home,
   Library,
-  Lock,
   BookOpen,
   MessagesSquare,
   Sparkles,
@@ -37,7 +36,6 @@ import {
   Lightbulb,
   School,
 } from "lucide-react";
-import { CHAT_ENABLED } from "@/lib/features";
 import { LeathaLogo } from "@/components/leatha-logo";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/providers/auth-provider";
@@ -65,8 +63,8 @@ const baseNav = [
   { to: "/appointments" as const, label: "Appointments", icon: CalendarDays, auth: true },
   {
     to: "/messages" as const,
-    label: CHAT_ENABLED ? "Messages" : "Chat (soon)",
-    icon: CHAT_ENABLED ? MessagesSquare : Lock,
+    label: "Messages",
+    icon: MessagesSquare,
     auth: false,
   },
   { to: "/documents" as const, label: "Documents", icon: FileText, auth: true },

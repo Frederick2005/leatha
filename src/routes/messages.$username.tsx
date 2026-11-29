@@ -1,5 +1,4 @@
-import { CHAT_ENABLED } from "@/lib/features";
-import { ChatLocked } from "@/components/chat-locked";
+import { ChatGate } from "@/components/chat-locked";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,7 +26,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type AttachmentMeta } from "@/components/dm-attachment";
-import { RequireAuth } from "@/components/require-auth";
 import { trackEvent } from "@/lib/analytics";
 import { LeathaCall } from "@/components/leatha-call";
 
@@ -36,13 +34,9 @@ const MAX_FILES = 6;
 
 export const Route = createFileRoute("/messages/$username")({
   component: () => (
-    CHAT_ENABLED ? (
-      <RequireAuth>
-        <ThreadPage />
-      </RequireAuth>
-    ) : (
-      <ChatLocked />
-    )
+    <ChatGate>
+      <ThreadPage />
+    </ChatGate>
   ),
 });
 

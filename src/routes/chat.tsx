@@ -1,5 +1,4 @@
-import { CHAT_ENABLED } from "@/lib/features";
-import { ChatLocked } from "@/components/chat-locked";
+import { ChatGate } from "@/components/chat-locked";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +9,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { Send, Trash2, MessageSquare } from "lucide-react";
-import { RequireAuth } from "@/components/require-auth";
 
 export const Route = createFileRoute("/chat")({
   head: () => ({
@@ -20,13 +18,9 @@ export const Route = createFileRoute("/chat")({
     ],
   }),
   component: () => (
-    CHAT_ENABLED ? (
-      <RequireAuth>
-        <ChatPage />
-      </RequireAuth>
-    ) : (
-      <ChatLocked />
-    )
+    <ChatGate>
+      <ChatPage />
+    </ChatGate>
   ),
 });
 
