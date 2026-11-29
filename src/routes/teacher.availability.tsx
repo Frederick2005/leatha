@@ -1,3 +1,4 @@
+import { RoleRouteGuard } from "@/components/role-route-guard";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -20,7 +21,9 @@ export const Route = createFileRoute("/teacher/availability")({
   head: () => ({ meta: [{ title: "Availability — Leatha" }] }),
   component: () => (
     <RequireAuth>
-      <AvailabilityPage />
+      <RoleRouteGuard allowedAccountTypes={["teacher", "administrator"]}>
+        <AvailabilityPage />
+      </RoleRouteGuard>
     </RequireAuth>
   ),
 });

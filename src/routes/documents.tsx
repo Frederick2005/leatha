@@ -5,6 +5,7 @@ import { FileText, Upload, Download, Trash2, Globe, Lock, Users } from "lucide-r
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/providers/auth-provider";
+import { LEVELS, EXAM_BOARDS, LANGUAGES, RESOURCE_TYPES } from "@/lib/taxonomy";
 import { RequireAuth } from "@/components/require-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -194,6 +195,11 @@ function UploadDialog({ onDone }: { onDone: () => void }) {
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
   const [visibility, setVisibility] = useState("private");
+  const [description, setDescription] = useState("");
+  const [level, setLevel] = useState("");
+  const [board, setBoard] = useState("");
+  const [language, setLanguage] = useState("English");
+  const [rtype, setRtype] = useState("notes");
   const [busy, setBusy] = useState(false);
 
   const upload = async () => {
@@ -244,12 +250,17 @@ function UploadDialog({ onDone }: { onDone: () => void }) {
       title: title.trim(),
       subject: subject.trim() || null,
       visibility,
+      description: description.trim() || null,
+      level: level || null,
+      exam_board: board || null,
+      language,
+      resource_type: rtype,
       file_path: path,
       // Legacy column: store the private storage key, never a public URL.
       file_url: path,
       file_type: ext,
       file_size_bytes: file.size,
-    });
+    } as never);
     if (error) {
       await supabase.storage.from("documents").remove([path]);
       setBusy(false);
@@ -284,6 +295,76 @@ function UploadDialog({ onDone }: { onDone: () => void }) {
           <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
         </div>
         <div>
+          <Label>Description (optional)</Label>
+          <Input
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="What does this cover?"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <Label>Type</Label>
+            <Select value={rtype} onValueChange={setRtype}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {RESOURCE_TYPES.map((t) => (
+                  <SelectItem key={t.value} value={t.value}>
+                    {t.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Language</Label>
+            <Select value={language} onValueChange={setLanguage}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {LANGUAGES.map((t) => (
+                  <SelectItem key={t} value={t}>
+                    {t}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Level</Label>
+            <Select value={level} onValueChange={setLevel}>
+              <SelectTrigger>
+                <SelectValue placeholder="Choose" />
+              </SelectTrigger>
+              <SelectContent>
+                {LEVELS.map((t) => (
+                  <SelectItem key={t} value={t}>
+                    {t}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Exam board</Label>
+            <Select value={board} onValueChange={setBoard}>
+              <SelectTrigger>
+                <SelectValue placeholder="Optional" />
+              </SelectTrigger>
+              <SelectContent>
+                {EXAM_BOARDS.map((t) => (
+                  <SelectItem key={t} value={t}>
+                    {t}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div>
           <Label>Visibility</Label>
           <Select value={visibility} onValueChange={setVisibility}>
             <SelectTrigger>
@@ -292,7 +373,7 @@ function UploadDialog({ onDone }: { onDone: () => void }) {
             <SelectContent>
               <SelectItem value="private">Private (only me)</SelectItem>
               <SelectItem value="students">My students</SelectItem>
-              <SelectItem value="public">Public</SelectItem>
+              <SelectItem value="public">Public (shown in Resources)</SelectItem>
             </SelectContent>
           </Select>
         </div>

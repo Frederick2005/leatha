@@ -1,3 +1,5 @@
+import { CHAT_ENABLED } from "@/lib/features";
+import { ChatLocked } from "@/components/chat-locked";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,9 +20,13 @@ export const Route = createFileRoute("/chat")({
     ],
   }),
   component: () => (
-    <RequireAuth>
-      <ChatPage />
-    </RequireAuth>
+    CHAT_ENABLED ? (
+      <RequireAuth>
+        <ChatPage />
+      </RequireAuth>
+    ) : (
+      <ChatLocked />
+    )
   ),
 });
 

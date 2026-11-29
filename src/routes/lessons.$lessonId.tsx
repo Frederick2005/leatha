@@ -41,9 +41,7 @@ import {
 } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/lessons/$lessonId")({
-  component: () => (
-    <LessonPage />
-  ),
+  component: () => <LessonPage />,
 });
 
 interface LessonRow {
@@ -184,6 +182,11 @@ function LessonPage() {
   useEffect(() => {
     void reload(); /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [lessonId, user?.id]);
+
+  useEffect(() => {
+    if (!user) return;
+    void supabase.from("lesson_views").insert({ lesson_id: lessonId, user_id: user.id });
+  }, [lessonId, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleLike = async () => {
     if (!user) {
