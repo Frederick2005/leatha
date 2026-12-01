@@ -27,6 +27,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { LoadingState } from "@/components/states";
 
 type AppointmentRecord = Tables<"appointments"> & {
   teacher: Pick<Tables<"profiles">, "username" | "display_name" | "avatar_url"> | null;
@@ -82,7 +83,7 @@ function ApptDetail() {
     void load(); /* eslint-disable-next-line */
   }, [id, user]);
 
-  if (loading) return <div className="p-8 text-muted-foreground">Loading…</div>;
+  if (loading) return <LoadingState label="Loading appointment" className="p-8" />;
   if (!appt) return <div className="p-8 text-muted-foreground">Not found.</div>;
   if (!user) return null;
 
@@ -132,10 +133,10 @@ function ApptDetail() {
               appt.status === "confirmed"
                 ? "bg-blue-500/10 text-blue-600"
                 : appt.status === "completed"
-                  ? "bg-emerald-500/10 text-emerald-600"
+                  ? "bg-success/10 text-success"
                   : appt.status === "cancelled"
                     ? "bg-muted text-muted-foreground"
-                    : "bg-amber-500/10 text-amber-600"
+                    : "bg-warning/10 text-warning"
             }`}
           >
             {appt.status}
@@ -362,7 +363,7 @@ function ReviewCard({
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} onClick={() => setRating(n)} aria-label={`${n} stars`}>
             <Star
-              className={`h-6 w-6 ${n <= rating ? "fill-amber-500 text-amber-500" : "text-muted-foreground"}`}
+              className={`h-6 w-6 ${n <= rating ? "fill-warning text-warning" : "text-muted-foreground"}`}
             />
           </button>
         ))}

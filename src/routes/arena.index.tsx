@@ -150,7 +150,7 @@ function ArenaHome() {
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                 <Stat
-                  icon={<Flame className="h-3 w-3 text-rose-500" />}
+                  icon={<Flame className="h-3 w-3 text-destructive" />}
                   value={profile.streak}
                   label="streak"
                 />
@@ -160,7 +160,7 @@ function ArenaHome() {
                   label="shields"
                 />
                 <Stat
-                  icon={<Target className="h-3 w-3 text-emerald-500" />}
+                  icon={<Target className="h-3 w-3 text-success" />}
                   value={profile.total_solves}
                   label="solves"
                 />
@@ -174,7 +174,7 @@ function ArenaHome() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <QuickCard
           to="/arena/daily"
-          icon={<Flame className="h-5 w-5 text-rose-500" />}
+          icon={<Flame className="h-5 w-5 text-destructive" />}
           title="Daily"
           desc="Bonus XP"
         />
@@ -284,7 +284,7 @@ function ArenaHome() {
       {/* Live activity */}
       <section className="rounded-xl border border-border bg-card p-4">
         <h2 className="font-display text-base font-semibold mb-3 flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" /> Live
+          <span className="inline-block h-2 w-2 rounded-full bg-success animate-pulse" /> Live
           solves
         </h2>
         {feed.length === 0 ? (
@@ -293,7 +293,7 @@ function ArenaHome() {
           <ul className="space-y-2">
             {feed.map((f) => (
               <li key={f.id} className="text-sm flex items-center gap-2 animate-fade-in">
-                <span className="text-emerald-500">✓</span>
+                <span className="text-success">✓</span>
                 <span className="font-mono text-primary">@{f.user}</span>
                 <span className="text-muted-foreground">solved</span>
                 <span className="font-medium truncate">{f.title}</span>
@@ -358,12 +358,12 @@ function EmptyState({ text, cta }: { text: string; cta?: { to: string; label: st
 }
 
 const COMP_COLORS: Record<string, string> = {
-  amber: "bg-amber-500/15 text-amber-500",
-  yellow: "bg-yellow-500/15 text-yellow-500",
-  red: "bg-red-500/15 text-red-500",
+  amber: "bg-warning/15 text-warning",
+  yellow: "bg-warning/15 text-warning",
+  red: "bg-destructive/15 text-destructive",
   purple: "bg-purple-500/15 text-purple-500",
   sky: "bg-sky-500/15 text-sky-500",
-  emerald: "bg-emerald-500/15 text-emerald-500",
+  emerald: "bg-success/15 text-success",
 };
 
 function CompetitionCard({

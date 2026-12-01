@@ -81,9 +81,7 @@ export function ResourceCard({
               </span>
             )}
             {r.recommended && (
-              <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600">
-                For you
-              </span>
+              <span className="px-2 py-0.5 rounded-full bg-warning/15 text-warning">For you</span>
             )}
           </div>
           <h3 className="mt-1.5 font-display font-semibold leading-snug line-clamp-2">{r.title}</h3>
@@ -101,7 +99,7 @@ export function ResourceCard({
             {ownerName}
             {r.owner?.is_verified && (
               <BadgeCheck
-                className="h-3.5 w-3.5 text-emerald-500 shrink-0"
+                className="h-3.5 w-3.5 text-success shrink-0"
                 aria-label="Verified teacher"
               />
             )}

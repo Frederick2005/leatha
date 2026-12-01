@@ -10,7 +10,7 @@ interface StatCardProps {
 
 export function StatCard({ icon, label, value, sub, color }: StatCardProps) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-4">
+    <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-4">
       <div className={cn("h-11 w-11 rounded-xl flex items-center justify-center shrink-0", color)}>
         {icon}
       </div>

@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { Send, Trash2, MessageSquare } from "lucide-react";
+import { LoadingState } from "@/components/states";
 
 export const Route = createFileRoute("/chat")({
   head: () => ({
@@ -148,7 +149,7 @@ function ChatPage() {
       </header>
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4">
-        {loading && <div className="text-sm text-muted-foreground">Loading…</div>}
+        {loading && <LoadingState label="Loading messages" />}
         {!loading && messages.length === 0 && (
           <div className="text-sm text-muted-foreground text-center py-12">
             No messages yet. Say hi 👋

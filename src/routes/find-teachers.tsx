@@ -1,12 +1,23 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, Gauge, Medal, Search, SlidersHorizontal, Star } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { BadgeCheck, Gauge, Medal, Search, SearchX, Star, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/providers/auth-provider";
 import { UserAvatar } from "@/components/user-avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { PageContainer, PageHeader } from "@/components/page";
+import { CardGridSkeleton, EmptyState, ErrorState } from "@/components/states";
 import { BookingModal, type TeacherWithProfile } from "@/components/booking-modal";
 import { tierName } from "@/lib/ratingClient";
 import { LANGUAGES, LEVELS } from "@/lib/taxonomy";
@@ -65,17 +76,21 @@ function FindTeachersPage() {
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [bookingTeacher, setBookingTeacher] = useState<TeacherWithProfile | null>(null);
 
-  useEffect(() => {
-    void (async () => {
-      const { data, error } = await supabase
-        .from("teacher_directory" as never)
-        .select("*")
-        .limit(500);
-      if (error) toast.error("Couldn't load teachers: " + error.message);
-      setRows(((data as unknown as DirectoryRow[]) ?? []).map((r) => ({ ...r })));
-      setLoading(false);
-    })();
+  const [loadError, setLoadError] = useState(false);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    const { data, error } = await supabase
+      .from("teacher_directory" as never)
+      .select("*")
+      .limit(500);
+    if (error) setLoadError(true);
+    setRows(((data as unknown as DirectoryRow[]) ?? []).map((r) => ({ ...r })));
+    setLoading(false);
   }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const subjects = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -159,117 +174,138 @@ function FindTeachersPage() {
     } as TeacherWithProfile);
   };
 
-  const selectCls = "h-10 rounded-md border border-border bg-background px-3 text-sm";
+  const anyFilter =
+    search !== "" ||
+    subject !== "all" ||
+    level !== "all" ||
+    language !== "all" ||
+    maxPrice !== "" ||
+    minRating !== "0" ||
+    verifiedOnly ||
+    availableOnly;
 
   return (
-    <div className="flex-1 p-4 sm:p-6 max-w-6xl mx-auto w-full space-y-5">
-      <div>
-        <h1 className="text-xl font-semibold">Find Teachers</h1>
-        <p className="text-sm text-muted-foreground">
-          Browse teachers by subject, level, language and price. A tick means Leatha has checked
-          their credentials.
-        </p>
-      </div>
+    <PageContainer size="wide">
+      <PageHeader
+        title="Find Teachers"
+        icon={<Users aria-hidden />}
+        description="Browse teachers by subject, level, language and price. A tick means Leatha has checked their credentials."
+      />
 
-      <div className="flex gap-2 flex-wrap">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <div className="flex flex-wrap gap-2">
+        <div className="relative min-w-[200px] flex-1">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, subject or school"
             className="pl-9"
+            aria-label="Search teachers"
           />
         </div>
-        <div className="relative">
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortKey)}
-            className={cn(selectCls, "pl-9 appearance-none")}
-            aria-label="Sort teachers"
-          >
-            <option value="quality">Best current quality</option>
-            <option value="contribution">Most lifetime contribution</option>
-            <option value="price_low">Price: low to high</option>
-            <option value="price_high">Price: high to low</option>
-            <option value="experience">Most experienced</option>
-          </select>
-          <SlidersHorizontal className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-        </div>
+        <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortKey)}>
+          <SelectTrigger className="w-full sm:w-56" aria-label="Sort teachers">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="quality">Best current quality</SelectItem>
+            <SelectItem value="contribution">Most lifetime contribution</SelectItem>
+            <SelectItem value="price_low">Price: low to high</SelectItem>
+            <SelectItem value="price_high">Price: high to low</SelectItem>
+            <SelectItem value="experience">Most experienced</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
-      <div className="flex gap-2 flex-wrap items-center">
-        <select
-          value={level}
-          onChange={(e) => setLevel(e.target.value)}
-          className={selectCls}
-          aria-label="Level"
-        >
-          <option value="all">Any level</option>
-          {LEVELS.map((l) => (
-            <option key={l}>{l}</option>
-          ))}
-        </select>
-        <select
-          value={language}
-          onChange={(e) => setLanguage(e.target.value)}
-          className={selectCls}
-          aria-label="Language"
-        >
-          <option value="all">Any language</option>
-          {LANGUAGES.map((l) => (
-            <option key={l}>{l}</option>
-          ))}
-        </select>
-        <select
-          value={minRating}
-          onChange={(e) => setMinRating(e.target.value)}
-          className={selectCls}
-          aria-label="Minimum rating"
-        >
-          <option value="0">Any rating</option>
-          <option value="3">3★ and up</option>
-          <option value="4">4★ and up</option>
-          <option value="4.5">4.5★ and up</option>
-        </select>
+      <div className="flex flex-wrap items-center gap-2">
+        <Select value={level} onValueChange={setLevel}>
+          <SelectTrigger className="w-full sm:w-44" aria-label="Level">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Any level</SelectItem>
+            {LEVELS.map((l) => (
+              <SelectItem key={l} value={l}>
+                {l}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={language} onValueChange={setLanguage}>
+          <SelectTrigger className="w-full sm:w-40" aria-label="Language">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Any language</SelectItem>
+            {LANGUAGES.map((l) => (
+              <SelectItem key={l} value={l}>
+                {l}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={minRating} onValueChange={setMinRating}>
+          <SelectTrigger className="w-full sm:w-40" aria-label="Minimum rating">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="0">Any rating</SelectItem>
+            <SelectItem value="3">3 stars and up</SelectItem>
+            <SelectItem value="4">4 stars and up</SelectItem>
+            <SelectItem value="4.5">4.5 stars and up</SelectItem>
+          </SelectContent>
+        </Select>
         <Input
           value={maxPrice}
           onChange={(e) => setMaxPrice(e.target.value.replace(/[^0-9.]/g, ""))}
           placeholder="Max price / hr"
           inputMode="decimal"
-          className="w-36"
+          className="w-full sm:w-36"
           aria-label="Maximum hourly price"
         />
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="ft-verified"
             checked={verifiedOnly}
-            onChange={(e) => setVerifiedOnly(e.target.checked)}
+            onCheckedChange={(v) => setVerifiedOnly(v === true)}
           />
-          Verified only
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Label htmlFor="ft-verified" className="text-sm font-normal">
+            Verified only
+          </Label>
+        </div>
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="ft-available"
             checked={availableOnly}
-            onChange={(e) => setAvailableOnly(e.target.checked)}
+            onCheckedChange={(v) => setAvailableOnly(v === true)}
           />
-          Has open times
-        </label>
-        <Button variant="ghost" size="sm" onClick={resetFilters}>
+          <Label htmlFor="ft-available" className="text-sm font-normal">
+            Has open times
+          </Label>
+        </div>
+        <Button variant="ghost" size="sm" onClick={resetFilters} disabled={!anyFilter}>
           Clear filters
         </Button>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+      <div
+        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+        role="group"
+        aria-label="Subjects"
+      >
         {[["all", rows.length] as [string, number], ...subjects].map(([name, count]) => (
           <button
             key={name}
+            type="button"
             onClick={() => setSubject(name)}
+            aria-pressed={subject === name}
             className={cn(
-              "shrink-0 text-xs px-3 py-1.5 rounded-full border transition-colors",
+              "shrink-0 rounded-full border px-3 py-1.5 text-xs transition-colors",
               subject === name
-                ? "bg-primary text-primary-foreground border-primary"
+                ? "border-primary bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground hover:border-primary/40",
             )}
           >
@@ -279,18 +315,30 @@ function FindTeachersPage() {
       </div>
 
       {loading ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-48 rounded-2xl border border-border bg-card animate-pulse" />
-          ))}
-        </div>
+        <CardGridSkeleton />
+      ) : loadError ? (
+        <ErrorState
+          title="Couldn't load teachers"
+          description="We couldn't reach the teacher list. Check your connection and try again."
+          onRetry={() => void load()}
+        />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon={<Users aria-hidden />}
+          title="No teachers are listed yet"
+          description="Teachers appear here once they set their subjects and hourly rate. Check back soon."
+        />
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border p-10 text-center space-y-3">
-          <p className="text-sm text-muted-foreground">No teachers match these filters.</p>
-          <Button variant="outline" size="sm" onClick={resetFilters}>
-            Clear filters
-          </Button>
-        </div>
+        <EmptyState
+          icon={<SearchX aria-hidden />}
+          title="No teachers match these filters"
+          description="Try removing a filter or searching for a different subject."
+          action={
+            <Button variant="outline" size="sm" onClick={resetFilters}>
+              Clear filters
+            </Button>
+          }
+        />
       ) : (
         <>
           <p className="text-xs text-muted-foreground">
@@ -306,7 +354,7 @@ function FindTeachersPage() {
               return (
                 <div
                   key={t.user_id}
-                  className="rounded-2xl border border-border bg-card p-4 flex flex-col gap-3"
+                  className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md"
                 >
                   <Link
                     to="/u/$username"
@@ -319,7 +367,7 @@ function FindTeachersPage() {
                         {name}
                         {t.is_verified && (
                           <BadgeCheck
-                            className="h-4 w-4 text-emerald-500 shrink-0"
+                            className="h-4 w-4 text-success shrink-0"
                             aria-label="Verified teacher"
                           />
                         )}
@@ -367,8 +415,8 @@ function FindTeachersPage() {
                       <Medal className="h-3.5 w-3.5 text-primary" />
                       {tierName(t.contribution_tier ?? 0)}
                     </span>
-                    <span className="flex items-center gap-1 text-amber-500">
-                      <Star className="h-3.5 w-3.5 fill-amber-500" />
+                    <span className="flex items-center gap-1 text-warning">
+                      <Star className="h-3.5 w-3.5 fill-warning" />
                       {t.rating_count > 0
                         ? `${Number(t.rating_avg).toFixed(1)} (${t.rating_count})`
                         : "New"}
@@ -412,6 +460,6 @@ function FindTeachersPage() {
           onClose={() => setBookingTeacher(null)}
         />
       )}
-    </div>
+    </PageContainer>
   );
 }

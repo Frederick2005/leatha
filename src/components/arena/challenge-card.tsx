@@ -65,7 +65,7 @@ export function ChallengeCard({ c }: { c: ChallengeCardData }) {
           <Users className="h-3 w-3" /> {c.attempt_count}
         </span>
         <span className="flex items-center gap-1 ml-auto">
-          <Flame className="h-3 w-3 text-rose-500" /> {solveRate}%
+          <Flame className="h-3 w-3 text-destructive" /> {solveRate}%
         </span>
       </div>
     </Link>

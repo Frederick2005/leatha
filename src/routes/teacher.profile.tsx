@@ -13,6 +13,7 @@ import { DynamicSelect } from "@/components/dynamic-select";
 import { BadgeCheck, CheckCircle2, Circle, X } from "lucide-react";
 import { LANGUAGES, LEVELS } from "@/lib/taxonomy";
 import { VerificationDialog } from "@/components/verification-dialog";
+import { LoadingState } from "@/components/states";
 
 export const Route = createFileRoute("/teacher/profile")({
   head: () => ({ meta: [{ title: "Edit Teacher Profile — Leatha" }] }),
@@ -153,7 +154,9 @@ function TeacherProfileEdit() {
   }
   if (loading)
     return (
-      <div className="max-w-2xl mx-auto px-4 py-10 text-sm text-muted-foreground">Loading…</div>
+      <div className="max-w-2xl mx-auto px-4 py-10">
+        <LoadingState label="Loading your profile" />
+      </div>
     );
 
   return (
@@ -174,7 +177,7 @@ function TeacherProfileEdit() {
           {checklist.map((c) => (
             <li key={c.label} className="flex items-center gap-2">
               {c.done ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 text-success" />
               ) : (
                 <Circle className="h-4 w-4 text-muted-foreground" />
               )}
@@ -184,11 +187,11 @@ function TeacherProfileEdit() {
         </ul>
         <div className="mt-3 flex items-center gap-3">
           {verification === "approved" ? (
-            <span className="text-sm text-emerald-600 flex items-center gap-1">
+            <span className="text-sm text-success flex items-center gap-1">
               <BadgeCheck className="h-4 w-4" /> Verified teacher
             </span>
           ) : verification === "pending" ? (
-            <span className="text-sm rounded-md bg-amber-500/10 text-amber-700 px-3 py-1.5">
+            <span className="text-sm rounded-md bg-warning/10 text-warning px-3 py-1.5">
               Request sent. An admin is reviewing your details.
             </span>
           ) : (

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { BarChart3, Medal } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/providers/auth-provider";
+import { LoadingState, EmptyState } from "@/components/states";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/arena/schools")({ component: SchoolsArena });
@@ -42,11 +43,13 @@ function SchoolsArena() {
       </div>
 
       {loading ? (
-        <p className="mt-8 text-center text-sm text-muted-foreground">Loading…</p>
+        <LoadingState label="Loading school rankings" />
       ) : rows.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-          No schools yet. Add your school in Settings and solve a challenge to get on the board.
-        </div>
+        <EmptyState
+          icon={<BarChart3 aria-hidden />}
+          title="No schools on the board yet"
+          description="Add your school in Settings and solve a challenge to get on the board."
+        />
       ) : (
         <ol className="mt-6 space-y-2">
           {rows.map((r) => {
@@ -64,9 +67,9 @@ function SchoolsArena() {
                     <Medal
                       className={cn(
                         "h-6 w-6 mx-auto",
-                        r.rank === 1 && "text-amber-500",
+                        r.rank === 1 && "text-warning",
                         r.rank === 2 && "text-slate-400",
-                        r.rank === 3 && "text-orange-600",
+                        r.rank === 3 && "text-warning",
                       )}
                     />
                   ) : (

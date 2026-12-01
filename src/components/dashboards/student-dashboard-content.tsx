@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/providers/auth-provider";
 import { UserAvatar } from "@/components/user-avatar";
+import { PageContainer, PageHeader } from "@/components/page";
 import { StatCard } from "@/components/dashboards/stat-card";
 import {
   CalendarDays,
@@ -161,24 +162,22 @@ export function StudentDashboardContent() {
   if (!user) return null;
 
   return (
-    <div className="flex-1 p-4 sm:p-6 max-w-6xl mx-auto w-full space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">
-            Welcome back, {profile?.display_name ?? profile?.username}! 👋
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Here's what's happening with your learning today.
-          </p>
-        </div>
-        <Link to="/u/$username" params={{ username: profile?.username ?? "" }}>
-          <UserAvatar
-            name={profile?.display_name ?? profile?.username}
-            url={profile?.avatar_url}
-            size="md"
-          />
-        </Link>
-      </div>
+    <PageContainer size="wide">
+      <PageHeader
+        title={`Welcome back, ${profile?.display_name ?? profile?.username}`}
+        description="Here's what's happening with your learning today."
+        actions={
+          <>
+            <Link to="/u/$username" params={{ username: profile?.username ?? "" }}>
+              <UserAvatar
+                name={profile?.display_name ?? profile?.username}
+                url={profile?.avatar_url}
+                size="md"
+              />
+            </Link>
+          </>
+        }
+      />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatCard
@@ -189,11 +188,11 @@ export function StudentDashboardContent() {
           color="bg-primary/10"
         />
         <StatCard
-          icon={<BookOpen className="h-5 w-5 text-green-500" />}
+          icon={<BookOpen className="h-5 w-5 text-success" />}
           label="Completed Sessions"
           value={completedCount}
           sub="All time"
-          color="bg-green-500/10"
+          color="bg-success/10"
         />
         <StatCard
           icon={<Users className="h-5 w-5 text-purple-500" />}
@@ -203,17 +202,17 @@ export function StudentDashboardContent() {
           color="bg-purple-500/10"
         />
         <StatCard
-          icon={<Flame className="h-5 w-5 text-amber-500" />}
+          icon={<Flame className="h-5 w-5 text-warning" />}
           label="Learning Streak"
           value={`${streak} ${streak === 1 ? "day" : "days"}`}
           sub={streak > 0 ? "Keep it going!" : "Start today"}
-          color="bg-amber-500/10"
+          color="bg-warning/10"
         />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4">
         <div className="space-y-4">
-          <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold">Upcoming Appointments</h2>
               <Link
@@ -257,8 +256,8 @@ export function StudentDashboardContent() {
                         className={cn(
                           "text-[10px] px-2 py-0.5 rounded-full mt-1 inline-block",
                           a.status === "confirmed"
-                            ? "bg-green-500/15 text-green-500"
-                            : "bg-amber-500/15 text-amber-500",
+                            ? "bg-success/15 text-success"
+                            : "bg-warning/15 text-warning",
                         )}
                       >
                         {a.status === "confirmed" ? "Confirmed" : "Pending"}
@@ -270,7 +269,7 @@ export function StudentDashboardContent() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold">Recent Documents</h2>
               <Link to="/documents" className="text-xs text-primary hover:underline">
@@ -286,8 +285,8 @@ export function StudentDashboardContent() {
                     key={d.id}
                     className="flex items-center gap-3 py-2 border-b border-border last:border-0"
                   >
-                    <div className="h-8 w-8 rounded-lg bg-red-500/10 flex items-center justify-center shrink-0">
-                      <FileText className="h-4 w-4 text-red-500" />
+                    <div className="h-8 w-8 rounded-lg bg-destructive/10 flex items-center justify-center shrink-0">
+                      <FileText className="h-4 w-4 text-destructive" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{d.title}</p>
@@ -303,7 +302,7 @@ export function StudentDashboardContent() {
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <h2 className="text-sm font-semibold mb-3">Quick Actions</h2>
             <div className="grid grid-cols-2 gap-2">
               <Link
@@ -321,8 +320,8 @@ export function StudentDashboardContent() {
                 search={{ teacher: undefined }}
                 className="rounded-xl border border-border p-3 hover:bg-accent transition-colors"
               >
-                <div className="h-8 w-8 rounded-lg bg-green-500/10 flex items-center justify-center mb-2">
-                  <CalendarPlus className="h-4 w-4 text-green-500" />
+                <div className="h-8 w-8 rounded-lg bg-success/10 flex items-center justify-center mb-2">
+                  <CalendarPlus className="h-4 w-4 text-success" />
                 </div>
                 <p className="text-xs font-semibold">Book Appointment</p>
                 <p className="text-[11px] text-muted-foreground">Schedule a session</p>
@@ -341,8 +340,8 @@ export function StudentDashboardContent() {
                 to="/messages"
                 className="rounded-xl border border-border p-3 hover:bg-accent transition-colors"
               >
-                <div className="h-8 w-8 rounded-lg bg-amber-500/10 flex items-center justify-center mb-2">
-                  <MessageSquare className="h-4 w-4 text-amber-500" />
+                <div className="h-8 w-8 rounded-lg bg-warning/10 flex items-center justify-center mb-2">
+                  <MessageSquare className="h-4 w-4 text-warning" />
                 </div>
                 <p className="text-xs font-semibold">Messages</p>
                 <p className="text-[11px] text-muted-foreground">Chat with teachers</p>
@@ -350,7 +349,7 @@ export function StudentDashboardContent() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold">Top Teachers</h2>
               <Link to="/find-teachers" className="text-xs text-primary hover:underline">
@@ -382,8 +381,8 @@ export function StudentDashboardContent() {
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <span className="text-xs text-amber-500 flex items-center gap-0.5">
-                        <Star className="h-3 w-3 fill-amber-500" />
+                      <span className="text-xs text-warning flex items-center gap-0.5">
+                        <Star className="h-3 w-3 fill-warning" />
                         {t.rating_avg?.toFixed(1) ?? "0.0"} ({t.rating_count})
                       </span>
                       <Link
@@ -401,7 +400,7 @@ export function StudentDashboardContent() {
 
           <Link
             to="/help"
-            className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3 hover:bg-accent transition-colors"
+            className="rounded-xl border border-border bg-card p-4 flex items-center gap-3 hover:bg-accent transition-colors"
           >
             <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center">
               <HelpCircle className="h-4 w-4 text-muted-foreground" />
@@ -413,6 +412,6 @@ export function StudentDashboardContent() {
           </Link>
         </div>
       </div>
-    </div>
+    </PageContainer>
   );
 }

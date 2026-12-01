@@ -1,4 +1,4 @@
-import { Check, Sparkles } from "lucide-react";
+import { Check, Sparkles, Star } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -114,7 +114,7 @@ function ThemeChip({
       <span className="text-[11px] font-medium leading-tight text-center">{label}</span>
       {premium && (
         <span className="absolute top-1 right-1 text-[8px] uppercase font-mono bg-primary text-primary-foreground px-1 rounded">
-          ★
+          <Star className="h-2 w-2 fill-current" aria-label="Premium" />
         </span>
       )}
       {active && (

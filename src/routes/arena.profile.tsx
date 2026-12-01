@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/providers/auth-provider";
 import { Progress } from "@/components/ui/progress";
 import { rankFor } from "@/lib/arena";
+import { LoadingState } from "@/components/states";
 
 export const Route = createFileRoute("/arena/profile")({
   component: () => (
@@ -69,7 +70,9 @@ function ArenaProfilePage() {
 
   if (!ap)
     return (
-      <div className="max-w-3xl mx-auto px-4 py-10 text-center text-muted-foreground">Loading…</div>
+      <div className="max-w-3xl mx-auto px-4 py-10">
+        <LoadingState label="Loading your Arena profile" />
+      </div>
     );
   const r = rankFor(ap.xp);
   const solveRate =
@@ -101,7 +104,7 @@ function ArenaProfilePage() {
           </div>
           <div className="grid grid-cols-3 gap-3 min-w-[260px]">
             <Tile
-              icon={<Flame className="h-4 w-4 text-rose-500" />}
+              icon={<Flame className="h-4 w-4 text-destructive" />}
               value={ap.streak}
               label="streak"
             />
@@ -110,11 +113,7 @@ function ArenaProfilePage() {
               value={ap.shields}
               label="shields"
             />
-            <Tile
-              icon={<Zap className="h-4 w-4 text-amber-500" />}
-              value={ap.coins}
-              label="coins"
-            />
+            <Tile icon={<Zap className="h-4 w-4 text-warning" />} value={ap.coins} label="coins" />
             <Tile
               icon={<Star className="h-4 w-4 text-warning" />}
               value={ap.total_solves}
@@ -126,7 +125,7 @@ function ArenaProfilePage() {
               label="rep"
             />
             <Tile
-              icon={<Flame className="h-4 w-4 text-emerald-500" />}
+              icon={<Flame className="h-4 w-4 text-success" />}
               value={`${solveRate}%`}
               label="acc"
             />
@@ -165,9 +164,9 @@ function ArenaProfilePage() {
                 <span
                   className={
                     a.status === "passed"
-                      ? "text-emerald-500"
+                      ? "text-success"
                       : a.status === "failed"
-                        ? "text-rose-500"
+                        ? "text-destructive"
                         : "text-muted-foreground"
                   }
                 >

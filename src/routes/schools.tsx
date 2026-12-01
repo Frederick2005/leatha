@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/providers/auth-provider";
+import { PageContainer, PageHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -88,20 +89,19 @@ function SchoolsPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto p-6 space-y-6">
-      <header>
-        <h1 className="text-3xl font-display font-semibold flex items-center gap-2">
-          <Building2 className="h-7 w-7 text-primary" /> Schools
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Join a school to collaborate with verified teachers, or stay independent as a freelancer.
-          {(profile as { is_verified?: boolean } | null)?.is_verified && (
-            <span className="ml-2 inline-flex items-center gap-1 text-primary">
-              <BadgeCheck className="h-4 w-4" /> Verified
+    <PageContainer size="narrow">
+      <PageHeader
+        title="Schools"
+        icon={<Building2 aria-hidden />}
+        description="Join a school to collaborate with verified teachers, or stay independent as a freelancer."
+        actions={
+          (profile as { is_verified?: boolean } | null)?.is_verified ? (
+            <span className="inline-flex items-center gap-1 text-sm text-primary">
+              <BadgeCheck className="h-4 w-4" aria-hidden /> Verified
             </span>
-          )}
-        </p>
-      </header>
+          ) : undefined
+        }
+      />
 
       <section className="rounded-xl border border-border bg-card p-5">
         <h2 className="font-semibold mb-3">Join with a school code</h2>
@@ -134,12 +134,12 @@ function SchoolsPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   {m.status === "pending" && (
-                    <span className="text-xs inline-flex items-center gap-1 px-2 py-1 rounded-full bg-amber-500/10 text-amber-600">
+                    <span className="text-xs inline-flex items-center gap-1 px-2 py-1 rounded-full bg-warning/10 text-warning">
                       <Clock className="h-3 w-3" /> Pending
                     </span>
                   )}
                   {m.status === "approved" && (
-                    <span className="text-xs inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-600">
+                    <span className="text-xs inline-flex items-center gap-1 px-2 py-1 rounded-full bg-success/10 text-success">
                       <Check className="h-3 w-3" /> Approved
                     </span>
                   )}
@@ -165,6 +165,6 @@ function SchoolsPage() {
         </Link>
         .
       </p>
-    </div>
+    </PageContainer>
   );
 }
