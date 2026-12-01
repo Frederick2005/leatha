@@ -54,6 +54,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/providers/auth-provider";
 import { RequireAuth } from "@/components/require-auth";
 import { useTheme } from "@/providers/theme-provider";
+import { LogsPanel } from "@/components/admin/logs-panel";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin Dashboard — Leatha" }] }),
@@ -1121,56 +1122,6 @@ function AnnouncementsPanel({ isAdmin }: { isAdmin: boolean }) {
 }
 
 // ─────────────── Logs ───────────────
-function LogsPanel() {
-  const [rows, setRows] = useState<
-    {
-      id: string;
-      admin_id: string;
-      action: string;
-      target_type: string | null;
-      target_id: string | null;
-      created_at: string;
-    }[]
-  >([]);
-  useEffect(() => {
-    void supabase
-      .from("admin_logs")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(200)
-      .then(({ data }) => setRows((data ?? []) as never));
-  }, []);
-  return (
-    <Card title="Audit Logs">
-      <Table
-        rowKey="id"
-        dataSource={rows}
-        size="small"
-        pagination={{ pageSize: 20 }}
-        scroll={{ x: 700 }}
-        columns={[
-          { title: "When", dataIndex: "created_at", render: (v) => new Date(v).toLocaleString() },
-          { title: "Action", dataIndex: "action", render: (v) => <Tag>{v}</Tag> },
-          {
-            title: "Target",
-            render: (_, r) =>
-              r.target_type ? `${r.target_type}:${r.target_id?.slice(0, 8)}` : "—",
-          },
-          {
-            title: "Admin",
-            dataIndex: "admin_id",
-            render: (v: string) => (
-              <Text code style={{ fontSize: 11 }}>
-                {v?.slice(0, 8)}
-              </Text>
-            ),
-          },
-        ]}
-      />
-    </Card>
-  );
-}
-
 // ─────────────── Analytics ───────────────
 function AnalyticsPanel() {
   const [byDay, setByDay] = useState<{ date: string; total: number }[]>([]);

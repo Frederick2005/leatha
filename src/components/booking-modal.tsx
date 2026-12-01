@@ -37,9 +37,13 @@ const PAYMENT_METHODS = [
   {
     id: "mtn",
     label: "MTN Mobile Money",
-    color: "bg-yellow-500/15 text-yellow-500 border-yellow-500/30",
+    color: "bg-warning/15 text-warning border-warning/30",
   },
-  { id: "airtel", label: "Airtel Money", color: "bg-red-500/15 text-red-500 border-red-500/30" },
+  {
+    id: "airtel",
+    label: "Airtel Money",
+    color: "bg-destructive/15 text-destructive border-destructive/30",
+  },
   { id: "pesapal", label: "Pesapal", color: "bg-blue-500/15 text-blue-500 border-blue-500/30" },
 ] as const;
 
@@ -358,9 +362,9 @@ export function BookingModal({
               </p>
             </div>
 
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 flex gap-2.5">
-              <Smartphone className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-              <p className="text-xs text-amber-200/90 leading-relaxed">
+            <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 flex gap-2.5">
+              <Smartphone className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+              <p className="text-xs text-warning/90 leading-relaxed">
                 Your phone number is saved with the booking for contact. No automatic mobile-money
                 prompt is sent yet; contact the teacher to arrange payment manually.
               </p>
@@ -418,7 +422,7 @@ export function BookingModal({
         {/* Step: success */}
         {step === "success" && (
           <div className="py-6 text-center space-y-3">
-            <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto" />
+            <CheckCircle2 className="h-12 w-12 text-success mx-auto" />
             <p className="font-semibold">Booking request sent!</p>
             <p className="text-sm text-muted-foreground">
               {teacher.profile?.display_name ?? teacher.profile?.username} will confirm your{" "}

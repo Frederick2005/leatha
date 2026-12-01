@@ -157,7 +157,7 @@ function DocumentsPage() {
                 key={d.id}
                 className="rounded-xl border border-border bg-card p-4 flex items-center gap-4"
               >
-                <div className="h-10 w-10 rounded-md bg-rose-500/10 text-rose-600 grid place-items-center shrink-0">
+                <div className="h-10 w-10 rounded-md bg-destructive/10 text-destructive grid place-items-center shrink-0">
                   <FileText className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0">

@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { type AttachmentMeta } from "@/components/dm-attachment";
 import { trackEvent } from "@/lib/analytics";
 import { LeathaCall } from "@/components/leatha-call";
+import { LoadingState } from "@/components/states";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_FILES = 6;
@@ -356,7 +357,9 @@ function ThreadPage() {
   if (!user) return null;
   if (loading)
     return (
-      <div className="flex-1 grid place-items-center text-sm text-muted-foreground">Loading…</div>
+      <div className="flex-1 grid place-items-center">
+        <LoadingState label="Loading conversation" />
+      </div>
     );
   if (!other) {
     return (

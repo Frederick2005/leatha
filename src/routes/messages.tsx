@@ -5,8 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/providers/auth-provider";
 import { UserAvatar } from "@/components/user-avatar";
 import { formatDistanceToNow } from "date-fns";
-import { MessagesSquare } from "lucide-react";
+import { Check, MessagesSquare, Paperclip } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { EmptyState, LoadingState } from "@/components/states";
+import { PageContainer } from "@/components/page";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/messages")({
   head: () => ({
@@ -108,16 +111,22 @@ function MessagesLayout() {
     };
   }, [user]);
 
-  if (loading) return <div className="p-8 text-sm text-muted-foreground">Loading…</div>;
+  if (loading) return <LoadingState label="Loading messages" className="p-8" />;
 
   if (!user) {
     return (
-      <div className="p-8 text-center">
-        <p className="text-muted-foreground">Sign in to view your messages.</p>
-        <Link to="/auth" className="text-primary hover:underline mt-2 inline-block">
-          Go to sign in
-        </Link>
-      </div>
+      <PageContainer size="narrow">
+        <EmptyState
+          icon={<MessagesSquare aria-hidden />}
+          title="Sign in to view your messages"
+          description="Messages are available to signed-in users."
+          action={
+            <Button asChild size="sm">
+              <Link to="/auth">Go to sign in</Link>
+            </Button>
+          }
+        />
+      </PageContainer>
     );
   }
 
@@ -137,7 +146,7 @@ function MessagesLayout() {
           <h1 className="font-display text-lg font-semibold">Chats</h1>
         </div>
         <div className="flex-1 overflow-y-auto">
-          {listLoading && <div className="p-4 text-sm text-muted-foreground">Loading…</div>}
+          {listLoading && <LoadingState label="Loading chats" className="p-6" />}
           {!listLoading && convos.length === 0 && (
             <div className="p-6 text-sm text-muted-foreground text-center">
               No conversations yet. Open someone's profile and send the first message.
@@ -181,13 +190,21 @@ function MessagesLayout() {
                         c.unread ? "text-foreground font-medium" : "text-muted-foreground",
                       )}
                     >
-                      {c.fromMe && "✓ "}
-                      {c.lastBody || "📎 attachment"}
+                      {c.fromMe && (
+                        <Check className="mr-1 inline h-3 w-3" aria-label="You sent this" />
+                      )}
+                      {c.lastBody || (
+                        <span className="inline-flex items-center gap-1">
+                          <Paperclip className="h-3 w-3" aria-hidden /> Attachment
+                        </span>
+                      )}
                     </p>
                     {c.unread && (
-                      <span className="h-5 min-w-5 px-1.5 grid place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shrink-0">
-                        •
-                      </span>
+                      <span
+                        role="img"
+                        aria-label="Unread messages"
+                        className="h-2.5 w-2.5 rounded-full bg-primary shrink-0"
+                      />
                     )}
                   </div>
                 </div>

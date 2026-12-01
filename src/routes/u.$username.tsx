@@ -338,7 +338,7 @@ function ProfilePage() {
                 {isTeacher && (
                   <Badge
                     variant="secondary"
-                    className="gap-1 bg-emerald-500/15 text-emerald-600 border-emerald-500/20"
+                    className="gap-1 bg-success/15 text-success border-success/20"
                   >
                     <GraduationCap className="h-3 w-3" /> Teacher
                   </Badge>
@@ -460,7 +460,7 @@ function ProfilePage() {
                   label="Solved"
                 />
                 <Stat
-                  icon={<Flame className="h-4 w-4 text-orange-500" />}
+                  icon={<Flame className="h-4 w-4 text-warning" />}
                   value={arenaStats.streak}
                   label="Streak"
                 />
@@ -565,12 +565,12 @@ function ProfilePage() {
                     label="Solved"
                   />
                   <Stat
-                    icon={<Zap className="h-4 w-4 text-yellow-500" />}
+                    icon={<Zap className="h-4 w-4 text-warning" />}
                     value={accuracy}
                     label="Accuracy %"
                   />
                   <Stat
-                    icon={<Flame className="h-4 w-4 text-orange-500" />}
+                    icon={<Flame className="h-4 w-4 text-warning" />}
                     value={arenaStats.streak}
                     label="Streak"
                   />
@@ -690,14 +690,14 @@ function ProfilePage() {
                   className={cn(
                     "rounded-lg p-3 text-sm flex gap-2",
                     profile.is_verified
-                      ? "bg-emerald-500/10 border border-emerald-500/20"
-                      : "bg-amber-500/10 border border-amber-500/20",
+                      ? "bg-success/10 border border-success/20"
+                      : "bg-warning/10 border border-warning/20",
                   )}
                 >
                   <BadgeCheck
                     className={cn(
                       "h-4 w-4 shrink-0 mt-0.5",
-                      profile.is_verified ? "text-emerald-500" : "text-amber-500",
+                      profile.is_verified ? "text-success" : "text-warning",
                     )}
                   />
                   <div>

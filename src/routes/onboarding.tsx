@@ -194,7 +194,7 @@ function Onboarding() {
           <LeathaLogo size={28} />
           <span className="font-display font-semibold">Leatha</span>
           <div className="flex-1" />
-          <div className="flex gap-1.5">
+          <div className="flex gap-1.5" aria-hidden>
             {Array.from({ length: totalSteps }).map((_, i) => (
               <div
                 key={i}
@@ -206,7 +206,14 @@ function Onboarding() {
             ))}
           </div>
         </div>
-        <div className="h-1 w-full max-w-2xl mx-auto rounded-full bg-muted overflow-hidden mt-3">
+        <div
+          role="progressbar"
+          aria-label="Onboarding progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress)}
+          className="h-1 w-full max-w-2xl mx-auto rounded-full bg-muted overflow-hidden mt-3"
+        >
           <div
             className="h-full bg-primary transition-all duration-500"
             style={{ width: `${progress}%` }}
@@ -284,7 +291,7 @@ function Onboarding() {
                           <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                         )}
                         {usernameStatus === "available" && (
-                          <Check className="h-4 w-4 text-emerald-500" />
+                          <Check className="h-4 w-4 text-success" />
                         )}
                         {usernameStatus === "taken" && <X className="h-4 w-4 text-destructive" />}
                       </span>
@@ -297,9 +304,7 @@ function Onboarding() {
                           Use 3–20 lowercase letters, numbers, or _
                         </span>
                       ) : usernameStatus === "available" ? (
-                        <span className="text-emerald-500">
-                          Available · leatha.app/u/{username}
-                        </span>
+                        <span className="text-success">Available · leatha.app/u/{username}</span>
                       ) : (
                         `Your profile: leatha.app/u/${username || "username"}`
                       )}
@@ -504,7 +509,7 @@ function RoleCard({
         "group text-left rounded-2xl border-2 p-6 transition-all hover:shadow-lg",
         selected
           ? color === "emerald"
-            ? "border-emerald-500 bg-emerald-500/10"
+            ? "border-success bg-success/10"
             : "border-sky-500 bg-sky-500/10"
           : "border-border bg-muted/30 hover:border-muted-foreground/40",
       )}
@@ -512,7 +517,7 @@ function RoleCard({
       <div
         className={cn(
           "h-14 w-14 rounded-2xl grid place-items-center mb-4 transition-colors",
-          color === "emerald" ? "bg-emerald-500/15 text-emerald-500" : "bg-sky-500/15 text-sky-500",
+          color === "emerald" ? "bg-success/15 text-success" : "bg-sky-500/15 text-sky-500",
         )}
       >
         {icon}
@@ -523,7 +528,7 @@ function RoleCard({
         <div
           className={cn(
             "mt-3 inline-flex items-center gap-1 text-xs font-medium",
-            color === "emerald" ? "text-emerald-500" : "text-sky-500",
+            color === "emerald" ? "text-success" : "text-sky-500",
           )}
         >
           <Check className="h-3.5 w-3.5" /> Selected
@@ -586,10 +591,10 @@ function Footer({
 
 function SuccessCheck() {
   return (
-    <div className="mx-auto h-20 w-20 rounded-full bg-emerald-500/15 grid place-items-center animate-in zoom-in-50 duration-500">
+    <div className="mx-auto h-20 w-20 rounded-full bg-success/15 grid place-items-center animate-in zoom-in-50 duration-500">
       <svg
         viewBox="0 0 24 24"
-        className="h-12 w-12 text-emerald-500"
+        className="h-12 w-12 text-success"
         fill="none"
         stroke="currentColor"
         strokeWidth="3"

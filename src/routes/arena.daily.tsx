@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Flame, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/states";
 
 export const Route = createFileRoute("/arena/daily")({ component: DailyPage });
 
@@ -34,9 +35,9 @@ function DailyPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
       <div className="rounded-2xl border border-border bg-gradient-to-br from-rose-500/20 via-card to-card p-8 text-center relative overflow-hidden">
-        <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-rose-500/20 blur-3xl" />
-        <Flame className="h-12 w-12 mx-auto text-rose-500" />
-        <div className="mt-2 text-xs uppercase font-mono tracking-widest text-rose-500">
+        <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-destructive/20 blur-3xl" />
+        <Flame className="h-12 w-12 mx-auto text-destructive" />
+        <div className="mt-2 text-xs uppercase font-mono tracking-widest text-destructive">
           Daily Challenge
         </div>
         <h1 className="font-display text-3xl font-bold mt-1">
@@ -47,7 +48,7 @@ function DailyPage() {
           })}
         </h1>
         {loading ? (
-          <p className="mt-4 text-sm text-muted-foreground">Loading…</p>
+          <LoadingState label="Loading today's challenge" />
         ) : !daily?.arena_challenges ? (
           <>
             <p className="mt-4 text-sm text-muted-foreground">No daily challenge featured today.</p>

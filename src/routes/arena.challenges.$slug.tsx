@@ -400,7 +400,7 @@ function SolverPage() {
           )}
 
           {fatal && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs font-mono text-rose-300 whitespace-pre-wrap">
+            <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs font-mono text-destructive whitespace-pre-wrap">
               {fatal}
             </div>
           )}
@@ -412,16 +412,18 @@ function SolverPage() {
                 {results.map((r, i) => (
                   <li
                     key={i}
-                    className={`text-xs flex items-start gap-2 p-2 rounded ${r.passed ? "bg-emerald-500/10" : "bg-rose-500/10"}`}
+                    className={`text-xs flex items-start gap-2 p-2 rounded ${r.passed ? "bg-success/10" : "bg-destructive/10"}`}
                   >
                     {r.passed ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
                     ) : (
-                      <XCircle className="h-4 w-4 text-rose-500 shrink-0" />
+                      <XCircle className="h-4 w-4 text-destructive shrink-0" />
                     )}
                     <div className="flex-1 min-w-0">
                       <div className="font-mono truncate">{r.input}</div>
-                      {r.error && <div className="text-rose-400 mt-0.5 font-mono">⚠ {r.error}</div>}
+                      {r.error && (
+                        <div className="text-destructive mt-0.5 font-mono">⚠ {r.error}</div>
+                      )}
                       {!r.passed && !r.error && (
                         <div className="text-muted-foreground mt-0.5">
                           got <span className="font-mono">{r.got}</span> — expected{" "}

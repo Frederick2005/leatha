@@ -73,7 +73,7 @@ const baseNav = [
   { to: "/explore" as const, label: "Explore", icon: BookOpen, auth: false },
   { to: "/resources" as const, label: "Resources", icon: Library, auth: false },
   { to: "/arena" as const, label: "Arena", icon: Swords, auth: false },
-  { to: "/leaderboard" as const, label: "Leaderboard", icon: Trophy, auth: false },
+  { to: "/leaderboard" as const, label: "Contributors", icon: Trophy, auth: false },
   { to: "/suggestions" as const, label: "Suggestions", icon: Lightbulb, auth: false },
   { to: "/schools" as const, label: "Schools", icon: School, auth: false },
 ];
@@ -189,6 +189,9 @@ export function AppShell() {
 
   return (
     <TooltipProvider delayDuration={200}>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <div className="min-h-screen bg-background text-foreground flex">
         {/* Sidebar — desktop */}
         <aside
@@ -521,7 +524,7 @@ export function AppShell() {
               ))}
           </header>
 
-          <main className="flex-1 min-w-0">
+          <main id="main" tabIndex={-1} className="flex-1 min-w-0 outline-none">
             <Outlet />
           </main>
 

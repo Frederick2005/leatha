@@ -95,13 +95,13 @@ function EarningsPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Tile
           icon={DollarSign}
-          tint="text-emerald-600 bg-emerald-500/10"
+          tint="text-success bg-success/10"
           label="Total Earned"
           value={`$${(totals.earned / 100).toFixed(2)}`}
         />
         <Tile
           icon={Clock}
-          tint="text-amber-600 bg-amber-500/10"
+          tint="text-warning bg-warning/10"
           label="Pending Payouts"
           value={`$${(totals.pending / 100).toFixed(2)}`}
         />

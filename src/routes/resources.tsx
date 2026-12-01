@@ -1,11 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Library, Search } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/providers/auth-provider";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { FilterSelect } from "@/components/filter-select";
+import { PageContainer, PageHeader } from "@/components/page";
+import { CardGridSkeleton, EmptyState } from "@/components/states";
 import { ResourceCard, type ResourceRow } from "@/components/resource-card";
 import { COMMON_SUBJECTS, EXAM_BOARDS, LANGUAGES, LEVELS, RESOURCE_TYPES } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
@@ -251,24 +256,21 @@ function ResourcesPage() {
       ].sort(),
     [rows],
   );
-  const sel = "h-10 rounded-md border border-border bg-background px-3 text-sm";
 
   return (
-    <div className="flex-1 p-4 sm:p-6 max-w-6xl mx-auto w-full space-y-5">
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-xl font-semibold">Resources</h1>
-          <p className="text-sm text-muted-foreground">
-            Notes, past papers and study materials from teachers and learners. Look for the tick and
-            quality score.
-          </p>
-        </div>
-        {user && (
-          <Button asChild>
-            <Link to="/documents">Share a resource</Link>
-          </Button>
-        )}
-      </div>
+    <PageContainer size="wide">
+      <PageHeader
+        title="Resources"
+        icon={<Library aria-hidden />}
+        description="Notes, past papers and study materials from teachers and learners. Look for the tick and quality score."
+        actions={
+          user ? (
+            <Button asChild>
+              <Link to="/documents">Share a resource</Link>
+            </Button>
+          ) : undefined
+        }
+      />
 
       {user && (
         <div className="rounded-xl border border-border bg-card p-4 space-y-3">
@@ -310,112 +312,93 @@ function ResourcesPage() {
             className="pl-9"
           />
         </div>
-        <select
+        <FilterSelect
           value={sort}
-          onChange={(e) => setSort(e.target.value as Sort)}
-          className={sel}
-          aria-label="Sort resources"
-        >
-          <option value="recommended">Recommended</option>
-          <option value="newest">Newest</option>
-          <option value="downloads">Most downloaded</option>
-          <option value="saved">Most saved</option>
-        </select>
+          onChange={(v) => setSort(v as Sort)}
+          label="Sort resources"
+          className="sm:w-48"
+          options={[
+            { value: "recommended", label: "Recommended" },
+            { value: "newest", label: "Newest" },
+            { value: "downloads", label: "Most downloaded" },
+            { value: "saved", label: "Most saved" },
+          ]}
+        />
       </div>
 
       <div className="flex gap-2 flex-wrap items-center">
-        <select
+        <FilterSelect
           value={subject}
-          onChange={(e) => setSubject(e.target.value)}
-          className={sel}
-          aria-label="Subject"
-        >
-          <option value="all">Any subject</option>
-          {subjects.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-        <select
+          onChange={setSubject}
+          label="Subject"
+          allLabel="Any subject"
+          options={subjects}
+        />
+        <FilterSelect
           value={level}
-          onChange={(e) => setLevel(e.target.value)}
-          className={sel}
-          aria-label="Level"
-        >
-          <option value="all">Any level</option>
-          {LEVELS.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-        <select
+          onChange={setLevel}
+          label="Level"
+          allLabel="Any level"
+          options={LEVELS}
+        />
+        <FilterSelect
           value={board}
-          onChange={(e) => setBoard(e.target.value)}
-          className={sel}
-          aria-label="Exam board"
-        >
-          <option value="all">Any exam board</option>
-          {EXAM_BOARDS.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-        <select
+          onChange={setBoard}
+          label="Exam board"
+          allLabel="Any exam board"
+          options={EXAM_BOARDS}
+        />
+        <FilterSelect
           value={type}
-          onChange={(e) => setType(e.target.value)}
-          className={sel}
-          aria-label="Type"
-        >
-          <option value="all">Any type</option>
-          {RESOURCE_TYPES.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-        <select
+          onChange={setType}
+          label="Type"
+          allLabel="Any type"
+          options={RESOURCE_TYPES.map((t) => ({ value: t.value, label: t.label }))}
+        />
+        <FilterSelect
           value={language}
-          onChange={(e) => setLanguage(e.target.value)}
-          className={sel}
-          aria-label="Language"
-        >
-          <option value="all">Any language</option>
-          {LANGUAGES.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
+          onChange={setLanguage}
+          label="Language"
+          allLabel="Any language"
+          options={LANGUAGES}
+        />
         {user && (
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="res-saved"
               checked={savedOnly}
-              onChange={(e) => setSavedOnly(e.target.checked)}
+              onCheckedChange={(v) => setSavedOnly(v === true)}
             />
-            Saved only
-          </label>
+            <Label htmlFor="res-saved" className="text-sm font-normal">
+              Saved only
+            </Label>
+          </div>
         )}
       </div>
 
       {loading ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-56 rounded-2xl border border-border bg-card animate-pulse" />
-          ))}
-        </div>
+        <CardGridSkeleton />
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border p-10 text-center space-y-3">
-          <p className="text-sm text-muted-foreground">
-            {rows.length === 0
-              ? "No resources have been shared yet. Be the first to share notes or a past paper."
-              : "No resources match these filters."}
-          </p>
-          {user ? (
-            <Button asChild size="sm">
-              <Link to="/documents">Share a resource</Link>
-            </Button>
-          ) : (
-            <Button asChild size="sm">
-              <Link to="/auth">Sign in to share</Link>
-            </Button>
-          )}
-        </div>
+        <EmptyState
+          icon={<Library aria-hidden />}
+          title={rows.length === 0 ? "No resources shared yet" : "No resources match these filters"}
+          description={
+            rows.length === 0
+              ? "Be the first to share notes or a past paper."
+              : "Try removing a filter or searching for something else."
+          }
+          action={
+            user ? (
+              <Button asChild size="sm">
+                <Link to="/documents">Share a resource</Link>
+              </Button>
+            ) : (
+              <Button asChild size="sm">
+                <Link to="/auth">Sign in to share</Link>
+              </Button>
+            )
+          }
+        />
       ) : (
         <>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -440,7 +423,7 @@ function ResourcesPage() {
           )}
         </>
       )}
-    </div>
+    </PageContainer>
   );
 }
 

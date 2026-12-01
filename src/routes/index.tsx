@@ -1,33 +1,36 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import {
-  GitFork,
-  GitBranch,
-  Heart,
-  MessageCircle,
-  Sparkles,
-  Trophy,
-  Users,
-  Zap,
+  ArrowRight,
+  BadgeCheck,
   BookOpen,
-  Paperclip,
+  CalendarCheck,
+  GraduationCap,
+  Library,
+  MessageCircle,
+  Search,
+  Swords,
+  Trophy,
+  Building2,
 } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
 import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/states";
+import { Reveal } from "@/components/reveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Leatha — Fork knowledge. Build skills together." },
+      { title: "Leatha — Learn from real teachers. Practise. Compete." },
       {
         name: "description",
         content:
-          "A social platform where lessons are written, forked, and remixed by a community of learners and teachers. Sign in to start your chain.",
+          "Find verified teachers, study from shared notes and past papers, and sharpen your skills in the Arena. Built for learners and schools in East Africa.",
       },
-      { property: "og:title", content: "Leatha — Fork knowledge. Build skills together." },
+      { property: "og:title", content: "Leatha — Learn from real teachers. Practise. Compete." },
       {
         property: "og:description",
-        content: "Write a lesson. Fork another. Watch ideas branch and grow.",
+        content: "Verified teachers, free study resources and a skills Arena for your school.",
       },
     ],
   }),
@@ -37,7 +40,6 @@ export const Route = createFileRoute("/")({
 function LandingPage() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const isSignedIn = !loading && !!user;
 
   // Logged-in users see the dashboard, not the marketing landing.
   useEffect(() => {
@@ -46,10 +48,11 @@ function LandingPage() {
     }
   }, [user, loading, navigate]);
 
-  if (loading || user) {
+  // Show the landing immediately for visitors (slow networks, SEO); only signed-in users get the redirect spinner.
+  if (user) {
     return (
       <div className="min-h-[50vh] grid place-items-center">
-        <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <LoadingState label="Loading" />
       </div>
     );
   }
@@ -61,180 +64,210 @@ function LandingPage() {
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-background pointer-events-none" />
         <div className="relative max-w-5xl mx-auto px-4 py-16 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-wider mb-5 px-3 py-1 rounded-full bg-primary-muted border border-primary/20">
-            <GitFork className="h-3 w-3" /> Open social learning
+            <GraduationCap className="h-3 w-3" aria-hidden /> Learning for East Africa
           </div>
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-display font-bold tracking-tight">
-            Fork knowledge.
+            Learn from real teachers.
             <br />
-            <span className="bg-gradient-to-br from-primary to-primary-glow bg-clip-text text-transparent">
-              Build skills together.
+            <span className="bg-gradient-to-br from-primary to-primary-glow bg-clip-text pb-1 text-transparent inline-block">
+              Practise. Compete.
             </span>
           </h1>
           <p className="text-muted-foreground mt-6 max-w-2xl mx-auto text-lg">
-            Leatha is the social platform where lessons live, evolve, and remix. Publish a tutorial,
-            fork someone else's, and watch ideas branch into entire chains of learning.
+            Find a verified teacher, study from notes and past papers shared by the community, and
+            sharpen your skills in the Arena, where your school climbs the table with you.
           </p>
           <div className="mt-8 flex items-center justify-center gap-3 flex-wrap">
-            {isSignedIn ? (
-              <>
-                <Button asChild size="lg" className="gap-2">
-                  <Link to="/feed">
-                    <Sparkles className="h-4 w-4" /> Go to your feed
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link to="/lessons/new">Write a lesson</Link>
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button asChild size="lg" className="gap-2">
-                  <Link to="/auth">Get started — it's free</Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link to="/auth">Sign in</Link>
-                </Button>
-              </>
-            )}
+            <Button asChild size="lg" className="gap-2">
+              <Link to="/find-teachers">
+                <Search className="h-4 w-4" aria-hidden /> Find a teacher
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="gap-2">
+              <Link to="/resources">
+                <Library className="h-4 w-4" aria-hidden /> Browse resources
+              </Link>
+            </Button>
           </div>
-          <p className="text-xs text-muted-foreground mt-6 font-mono">
-            Sign in to explore lessons, follow authors, and join the conversation.
+          <p className="text-xs text-muted-foreground mt-6">
+            Already have an account?{" "}
+            <Link to="/auth" className="text-primary underline-offset-4 hover:underline">
+              Sign in
+            </Link>
           </p>
         </div>
       </section>
 
-      {/* What it does */}
+      {/* Three pillars */}
       <section className="max-w-5xl mx-auto px-4 py-16">
-        <h2 className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-center">
-          A whole new way to learn together
-        </h2>
-        <p className="text-muted-foreground text-center mt-3 max-w-2xl mx-auto">
-          Built for people who learn by sharing, remixing, and building on each other's work.
-        </p>
+        <Reveal>
+          <h2 className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-center">
+            Everything you need to get ahead
+          </h2>
+          <p className="text-muted-foreground text-center mt-3 max-w-2xl mx-auto">
+            Three ways to learn, all in one place.
+          </p>
+        </Reveal>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-12">
-          <Feature
-            icon={GitBranch}
-            title="Fork any lesson"
-            text="See a lesson you can improve? Fork it, edit it, republish. Original author gets credit and points."
-          />
-          <Feature
-            icon={Heart}
-            title="Like, comment, follow"
-            text="React to lessons, leave threaded comments, and follow authors whose work clicks for you."
-          />
-          <Feature
-            icon={Paperclip}
-            title="Attach anything"
-            text="Add PDFs, slides, images, audio, and video to your lessons. Make ideas tangible."
-          />
-          <Feature
-            icon={MessageCircle}
-            title="Public chat & DMs"
-            text="Hop into the live community chat or start a private 1-on-1 conversation with file sharing."
-          />
-          <Feature
-            icon={Trophy}
-            title="Earn points & climb"
-            text="Get rewarded every time someone learns from or forks your work. Compete on the leaderboard."
-          />
-          <Feature
-            icon={Zap}
-            title="Diff every fork"
-            text="See exactly what changed between a lesson and its fork — like git, but for ideas."
-          />
+        <div className="grid md:grid-cols-3 gap-4 mt-12">
+          <Reveal>
+            <Pillar
+              icon={BadgeCheck}
+              title="Teachers you can trust"
+              text="Browse teachers by subject, level, language and price. A tick means Leatha has checked their credentials. Book a lesson when it suits you."
+              to="/find-teachers"
+              cta="Find teachers"
+            />
+          </Reveal>
+          <Reveal delay={0.08}>
+            <Pillar
+              icon={Library}
+              title="Resources from the community"
+              text="Notes, past papers and study guides shared by teachers and learners, with a quality score so the best material rises to the top."
+              to="/resources"
+              cta="Browse resources"
+            />
+          </Reveal>
+          <Reveal delay={0.16}>
+            <Pillar
+              icon={Swords}
+              title="The Arena"
+              text="Solve challenges, take on daily problems and battle other learners. Earn XP for yourself and for your school."
+              to="/arena"
+              cta="Enter the Arena"
+            />
+          </Reveal>
         </div>
       </section>
 
       {/* How it works */}
       <section className="bg-surface border-y border-border">
         <div className="max-w-5xl mx-auto px-4 py-16">
-          <h2 className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-center">
-            How Leatha works
-          </h2>
+          <Reveal>
+            <h2 className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-center">
+              How Leatha works
+            </h2>
+          </Reveal>
           <div className="grid sm:grid-cols-3 gap-8 mt-12">
-            <Step n={1} title="Write or fork">
-              Publish your own lesson in Markdown, or fork an existing one and make it your own.
+            <Step icon={Search} title="Find your teacher">
+              Search by subject and level, compare teachers and book a time that works for you.
             </Step>
-            <Step n={2} title="Share & engage">
-              Tag your work, attach files, follow others, and join discussions in the comments.
+            <Step icon={MessageCircle} title="Learn and ask">
+              Study lessons and shared resources, and message teachers once you have an account.
             </Step>
-            <Step n={3} title="Watch it grow">
-              Every fork branches your lesson into something new. Your knowledge spreads.
+            <Step icon={Trophy} title="Practise and rise">
+              Solve Arena challenges to build skills and lift your school up the rankings.
             </Step>
           </div>
+        </div>
+      </section>
+
+      {/* For teachers and schools */}
+      <section className="max-w-5xl mx-auto px-4 py-16">
+        <div className="grid md:grid-cols-2 gap-4">
+          <Reveal>
+            <div className="h-full rounded-xl border border-border bg-card p-6">
+              <CalendarCheck className="h-6 w-6 text-primary" aria-hidden />
+              <h3 className="font-display text-xl font-semibold mt-3">Teach on Leatha</h3>
+              <p className="text-sm text-muted-foreground mt-2">
+                Publish lessons, set your own rate and availability, and let learners find you.
+                Verified teachers get a tick on their profile.
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <div className="h-full rounded-xl border border-border bg-card p-6">
+              <Building2 className="h-6 w-6 text-primary" aria-hidden />
+              <h3 className="font-display text-xl font-semibold mt-3">
+                Put your school on the board
+              </h3>
+              <p className="text-sm text-muted-foreground mt-2">
+                Schools are ranked by the XP their students earn in the Arena. See where yours
+                stands and help it climb.
+              </p>
+              <Link
+                to="/arena/schools"
+                className="mt-3 inline-flex items-center gap-1 text-sm text-primary hover:underline underline-offset-4"
+              >
+                See the school rankings <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="max-w-3xl mx-auto px-4 py-20 text-center">
-        <BookOpen className="h-10 w-10 mx-auto text-primary mb-4" />
+      <section className="max-w-3xl mx-auto px-4 pb-20 text-center">
+        <BookOpen className="h-10 w-10 mx-auto text-primary mb-4" aria-hidden />
         <h2 className="text-3xl sm:text-4xl font-display font-bold tracking-tight">
-          Start your chain today
+          Start learning today
         </h2>
         <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
-          Join a community of curious people who believe knowledge gets better when it's shared,
-          forked, and rebuilt.
+          Create a free account to book teachers, save resources, chat and join the Arena.
         </p>
         <div className="mt-8">
-          {isSignedIn ? (
-            <Button asChild size="lg" className="gap-2">
-              <Link to="/feed">
-                <Sparkles className="h-4 w-4" /> Open your feed
-              </Link>
-            </Button>
-          ) : (
-            <Button asChild size="lg" className="gap-2">
-              <Link to="/auth">
-                <Users className="h-4 w-4" /> Create your account
-              </Link>
-            </Button>
-          )}
+          <Button asChild size="lg" className="gap-2">
+            <Link to="/auth">Create your account</Link>
+          </Button>
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="border-t border-border">
-        <div className="max-w-5xl mx-auto px-4 py-8 text-center text-xs text-muted-foreground font-mono">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <GitFork className="h-3.5 w-3.5 text-primary" />
-            <span className="font-display font-semibold text-foreground">Leatha</span>
-          </div>
-          Fork knowledge. Build skills together.
+        <div className="max-w-5xl mx-auto px-4 py-8 text-center text-xs text-muted-foreground">
+          <span className="font-display font-semibold text-foreground">Leatha</span> · Learn from
+          real teachers. Practise. Compete.
         </div>
       </footer>
     </div>
   );
 }
 
-function Feature({
+function Pillar({
   icon: Icon,
   title,
   text,
+  to,
+  cta,
 }: {
   icon: React.ElementType;
   title: string;
   text: string;
+  to: "/find-teachers" | "/resources" | "/arena";
+  cta: string;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-5 hover:border-primary/40 transition-colors">
+    <div className="h-full rounded-xl border border-border bg-card p-6 hover:border-primary/40 transition-colors flex flex-col">
       <div className="h-10 w-10 rounded-md bg-primary-muted text-primary grid place-items-center mb-3">
-        <Icon className="h-5 w-5" />
+        <Icon className="h-5 w-5" aria-hidden />
       </div>
       <h3 className="font-semibold">{title}</h3>
-      <p className="text-sm text-muted-foreground mt-1.5">{text}</p>
+      <p className="text-sm text-muted-foreground mt-1.5 flex-1">{text}</p>
+      <Link
+        to={to}
+        className="mt-4 inline-flex items-center gap-1 text-sm text-primary hover:underline underline-offset-4"
+      >
+        {cta} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+      </Link>
     </div>
   );
 }
 
-function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+function Step({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: React.ElementType;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="text-center">
-      <div className="h-12 w-12 rounded-full bg-primary text-primary-foreground grid place-items-center mx-auto font-display font-bold text-lg">
-        {n}
+    <Reveal className="text-center">
+      <div className="h-12 w-12 rounded-full bg-primary text-primary-foreground grid place-items-center mx-auto">
+        <Icon className="h-5 w-5" aria-hidden />
       </div>
       <h3 className="mt-4 font-semibold text-lg">{title}</h3>
       <p className="text-sm text-muted-foreground mt-2">{children}</p>
-    </div>
+    </Reveal>
   );
 }
