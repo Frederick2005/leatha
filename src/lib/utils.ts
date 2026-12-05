@@ -39,3 +39,30 @@ export function initials(name: string | null | undefined): string {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
+
+/**
+ * Coerce a DB value that should be a list of strings into one.
+ * Handles real arrays, JSON-encoded strings ('["Math"]'), comma-separated
+ * strings, null/undefined and junk, so rendering can never throw.
+ */
+export function toStringArray(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.filter((v): v is string => typeof v === "string" && v.trim() !== "");
+  }
+  if (typeof value === "string") {
+    const s = value.trim();
+    if (!s) return [];
+    if (s.startsWith("[")) {
+      try {
+        return toStringArray(JSON.parse(s));
+      } catch {
+        /* fall through to comma split */
+      }
+    }
+    return s
+      .split(",")
+      .map((x) => x.replace(/^["'\s]+|["'\s]+$/g, ""))
+      .filter(Boolean);
+  }
+  return [];
+}

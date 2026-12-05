@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
@@ -7,7 +8,15 @@ import { DIFFICULTY_META, TYPE_META } from "@/lib/arena";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/arena/challenges")({ component: BrowserPage });
+export const Route = createFileRoute("/arena/challenges")({
+  head: () =>
+    pageHead({
+      title: "Arena challenges",
+      description: "Browse Arena challenges by subject and difficulty and start solving.",
+      path: "/arena/challenges",
+    }),
+  component: BrowserPage,
+});
 
 function BrowserPage() {
   const [items, setItems] = useState<ChallengeCardData[]>([]);

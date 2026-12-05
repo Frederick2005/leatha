@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Mail, Lock, User as UserIcon } from "lucide-react";
@@ -12,6 +13,13 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/auth")({
+  head: () =>
+    pageHead({
+      title: "Sign in",
+      description: "Sign in or create your free Leatha account.",
+      path: "/auth",
+      noindex: true,
+    }),
   validateSearch: (s) => z.object({ redirect: z.string().optional() }).parse(s),
   component: AuthPage,
 });

@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Search, X } from "lucide-react";
@@ -13,6 +14,12 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/explore")({
+  head: () =>
+    pageHead({
+      title: "Explore lessons",
+      description: "Explore lessons shared by teachers on Leatha.",
+      path: "/explore",
+    }),
   validateSearch: (search) => searchSchema.parse(search),
   component: () => <ExplorePage />,
 });

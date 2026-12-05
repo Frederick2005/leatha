@@ -1,8 +1,16 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { WifiOff, BookOpen, Trophy, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/offline")({
+  head: () =>
+    pageHead({
+      title: "Offline",
+      description: "You are offline.",
+      path: "/offline",
+      noindex: true,
+    }),
   component: OfflinePage,
 });
 

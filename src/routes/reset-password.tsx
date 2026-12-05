@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -8,6 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/reset-password")({
+  head: () =>
+    pageHead({
+      title: "Reset password",
+      description: "Reset your Leatha password.",
+      path: "/reset-password",
+      noindex: true,
+    }),
   component: ResetPasswordPage,
 });
 

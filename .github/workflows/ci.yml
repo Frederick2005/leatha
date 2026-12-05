@@ -8,10 +8,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NODE_OPTIONS: --max-old-space-size=4096
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      # The URL and publishable key are public (they ship in the browser bundle),
+      # so fall back to them when the repo secrets are not set.
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://hpiwsqigqqqrfxuqmfkj.supabase.co' }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_ImRBdEGTPgO-kIk0ibB7hQ_z6dlgraH' }}
+      SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://hpiwsqigqqqrfxuqmfkj.supabase.co' }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_ImRBdEGTPgO-kIk0ibB7hQ_z6dlgraH' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

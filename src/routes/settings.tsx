@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +14,13 @@ import { RequireAuth } from "@/components/require-auth";
 import { uploadAvatar } from "@/lib/avatar-upload";
 
 export const Route = createFileRoute("/settings")({
+  head: () =>
+    pageHead({
+      title: "Settings",
+      description: "Your Leatha settings.",
+      path: "/settings",
+      noindex: true,
+    }),
   component: () => (
     <RequireAuth>
       <SettingsPage />

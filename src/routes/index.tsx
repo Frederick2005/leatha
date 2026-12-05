@@ -15,25 +15,12 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
 import { Button } from "@/components/ui/button";
+import { pageHead } from "@/lib/seo";
 import { LoadingState } from "@/components/states";
 import { Reveal } from "@/components/reveal";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Leatha — Learn from real teachers. Practise. Compete." },
-      {
-        name: "description",
-        content:
-          "Find verified teachers, study from shared notes and past papers, and sharpen your skills in the Arena. Built for learners and schools in East Africa.",
-      },
-      { property: "og:title", content: "Leatha — Learn from real teachers. Practise. Compete." },
-      {
-        property: "og:description",
-        content: "Verified teachers, free study resources and a skills Arena for your school.",
-      },
-    ],
-  }),
+  head: () => pageHead({ title: "Learn from real teachers. Practise. Compete.", path: "/" }),
   component: LandingPage,
 });
 

@@ -4,6 +4,7 @@ import appCss from "../styles.css?url";
 import { AuthProvider } from "@/providers/auth-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { AppShell } from "@/components/app-shell";
+import { DEFAULT_DESCRIPTION, OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -37,53 +38,32 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Leatha — Fork knowledge. Build skills together." },
-      {
-        name: "description",
-        content:
-          "Social learning platform where lessons can be forked, remixed, and improved by everyone.",
-      },
-      { property: "og:title", content: "Leatha — Fork knowledge. Build skills together." },
-      {
-        property: "og:description",
-        content:
-          "Social learning platform where lessons can be forked, remixed, and improved by everyone.",
-      },
+      { title: "Leatha | Learn from real teachers. Practise. Compete." },
+      { name: "description", content: DEFAULT_DESCRIPTION },
+      { property: "og:site_name", content: SITE_NAME },
+      { property: "og:title", content: "Leatha | Learn from real teachers. Practise. Compete." },
+      { property: "og:description", content: DEFAULT_DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: SITE_URL },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Leatha | Learn from real teachers. Practise. Compete." },
+      { name: "twitter:description", content: DEFAULT_DESCRIPTION },
+      { name: "twitter:image", content: OG_IMAGE },
       { name: "theme-color", content: "#3b82f6" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "Leatha" },
-      { title: "Leatha — Fork knowledge. Build skills together." },
       {
-        name: "description",
-        content:
-          "Social learning platform where lessons can be forked, remixed, and improved by everyone.",
-      },
-      { property: "og:title", content: "Leatha — Fork knowledge. Build skills together." },
-      {
-        property: "og:description",
-        content:
-          "Social learning platform where lessons can be forked, remixed, and improved by everyone.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Leatha — Fork knowledge. Build skills together." },
-      {
-        name: "twitter:description",
-        content:
-          "Social learning platform where lessons can be forked, remixed, and improved by everyone.",
-      },
-      {
-        property: "og:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/a5855352-5b38-4d84-b53c-088324fbcd65/id-preview-036ad0bd--05a54205-22fe-43db-87f7-bfdff2030e2f.lovable.app-1778092426718.png",
-      },
-      {
-        name: "twitter:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/a5855352-5b38-4d84-b53c-088324fbcd65/id-preview-036ad0bd--05a54205-22fe-43db-87f7-bfdff2030e2f.lovable.app-1778092426718.png",
+        "script:ld+json": {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: SITE_NAME,
+          url: SITE_URL,
+          description: DEFAULT_DESCRIPTION,
+        },
       },
     ],
     links: [
