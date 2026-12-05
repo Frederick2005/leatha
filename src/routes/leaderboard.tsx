@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Trophy, Crown, Medal } from "lucide-react";
@@ -8,6 +9,12 @@ import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
 
 export const Route = createFileRoute("/leaderboard")({
+  head: () =>
+    pageHead({
+      title: "Contribution Leaderboard",
+      description: "Top contributors ranked by the points their lessons earn.",
+      path: "/leaderboard",
+    }),
   component: () => <LeaderboardPage />,
 });
 

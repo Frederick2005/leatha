@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
@@ -19,7 +20,16 @@ import { Button } from "@/components/ui/button";
 import { rankFor } from "@/lib/arena";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/arena/")({ component: ArenaHome });
+export const Route = createFileRoute("/arena/")({
+  head: () =>
+    pageHead({
+      title: "Arena",
+      description:
+        "Solve coding and subject challenges, take daily problems and battle other learners. Earn XP for yourself and your school.",
+      path: "/arena",
+    }),
+  component: ArenaHome,
+});
 
 interface ArenaProfile {
   xp: number;

@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
@@ -17,6 +18,12 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/feed")({
+  head: () =>
+    pageHead({
+      title: "Feed",
+      description: "The latest lessons and activity on Leatha.",
+      path: "/feed",
+    }),
   component: FeedRoute,
 });
 

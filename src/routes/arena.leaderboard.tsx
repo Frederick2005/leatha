@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BarChart3, Trophy, Crown, Medal, Flame, Shield } from "lucide-react";
@@ -7,7 +8,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { UserAvatar } from "@/components/user-avatar";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/arena/leaderboard")({ component: ArenaLeaderboard });
+export const Route = createFileRoute("/arena/leaderboard")({
+  head: () =>
+    pageHead({
+      title: "Arena Leaderboard",
+      description: "Top learners ranked by Arena XP.",
+      path: "/arena/leaderboard",
+    }),
+  component: ArenaLeaderboard,
+});
 
 interface Row {
   user_id: string;

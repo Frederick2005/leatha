@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { useEffect, useState } from "react";
@@ -8,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/join")({
+  head: () =>
+    pageHead({ title: "Join", description: "Join Leatha.", path: "/join", noindex: true }),
   validateSearch: (s) => z.object({ ref: z.string().optional() }).parse(s),
   component: JoinPage,
 });

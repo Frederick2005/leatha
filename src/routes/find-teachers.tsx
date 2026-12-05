@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BadgeCheck, Gauge, Medal, Search, SearchX, Star, Users } from "lucide-react";
@@ -24,12 +25,13 @@ import { LANGUAGES, LEVELS } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/find-teachers")({
-  head: () => ({
-    meta: [
-      { title: "Find Teachers — Leatha" },
-      { name: "description", content: "Browse teachers by subject, level, price and rating." },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Find Teachers",
+      description:
+        "Browse verified teachers by subject, level, language, price and rating. Book a lesson that suits you.",
+      path: "/find-teachers",
+    }),
   component: FindTeachersPage,
 });
 

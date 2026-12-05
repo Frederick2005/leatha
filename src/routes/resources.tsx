@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Library, Search } from "lucide-react";
@@ -16,15 +17,13 @@ import { COMMON_SUBJECTS, EXAM_BOARDS, LANGUAGES, LEVELS, RESOURCE_TYPES } from 
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/resources")({
-  head: () => ({
-    meta: [
-      { title: "Resources — Leatha" },
-      {
-        name: "description",
-        content: "Notes, past papers and study materials from trusted teachers.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Resources",
+      description:
+        "Notes, past papers and study materials shared by trusted teachers and learners.",
+      path: "/resources",
+    }),
   component: ResourcesPage,
 });
 

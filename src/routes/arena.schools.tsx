@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BarChart3, Medal } from "lucide-react";
@@ -6,7 +7,15 @@ import { useAuth } from "@/providers/auth-provider";
 import { LoadingState, EmptyState } from "@/components/states";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/arena/schools")({ component: SchoolsArena });
+export const Route = createFileRoute("/arena/schools")({
+  head: () =>
+    pageHead({
+      title: "School rankings",
+      description: "Schools ranked by the XP their students earn in the Arena.",
+      path: "/arena/schools",
+    }),
+  component: SchoolsArena,
+});
 
 interface Row {
   school: string;

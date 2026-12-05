@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Lightbulb } from "lucide-react";
@@ -17,6 +18,12 @@ import { SuggestionCard, type SuggestionRow } from "@/components/suggestion-card
 import { trackEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/suggestions")({
+  head: () =>
+    pageHead({
+      title: "Suggestions",
+      description: "Suggest improvements to Leatha lessons and features.",
+      path: "/suggestions",
+    }),
   component: () => <SuggestionsFeed />,
 });
 

@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/providers/auth-provider";
 import { Progress } from "@/components/ui/progress";
 import { rankFor } from "@/lib/arena";
-import { LoadingState } from "@/components/states";
+import { ErrorState, LoadingState } from "@/components/states";
 
 export const Route = createFileRoute("/arena/profile")({
   component: () => (
@@ -48,11 +48,14 @@ function ArenaProfilePage() {
   const [ap, setAp] = useState<AP | null>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [titles, setTitles] = useState<Title[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!user) return;
+    setFailed(false);
     void (async () => {
-      const [{ data: a }, { data: at }, { data: tt }] = await Promise.all([
+      const [{ data: a, error: aErr }, { data: at }, { data: tt }] = await Promise.all([
         supabase.from("arena_profiles").select("*").eq("user_id", user.id).maybeSingle(),
         supabase
           .from("arena_attempts")
@@ -62,12 +65,26 @@ function ArenaProfilePage() {
           .limit(10),
         supabase.from("arena_titles").select("*").eq("user_id", user.id),
       ]);
+      if (aErr) {
+        setFailed(true);
+        return;
+      }
       setAp(a as AP | null);
       setAttempts((at ?? []) as unknown as Attempt[]);
       setTitles((tt ?? []) as Title[]);
     })();
-  }, [user]);
+  }, [user, attempt]);
 
+  if (failed)
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-10">
+        <ErrorState
+          title="Couldn't load your Arena profile"
+          description="Check your connection and try again."
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
+      </div>
+    );
   if (!ap)
     return (
       <div className="max-w-3xl mx-auto px-4 py-10">

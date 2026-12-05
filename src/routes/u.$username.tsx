@@ -31,7 +31,8 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { LessonFeedCard } from "@/components/lesson-feed-card";
 import { RequireAuth } from "@/components/require-auth";
-import { cn } from "@/lib/utils";
+import { EmptyState, ErrorState } from "@/components/states";
+import { cn, toStringArray } from "@/lib/utils";
 
 export const Route = createFileRoute("/u/$username")({
   component: () => (
@@ -53,7 +54,7 @@ interface ProfileFull {
   grade: string | null;
   experience: string | null;
   subjects: string[] | null;
-  interests: string[] | null;
+  interests: string | string[] | null;
   location: string | null;
   teaching_philosophy: string | null;
   certifications: string[] | null;
@@ -97,6 +98,7 @@ function ProfilePage() {
   const [lessons, setLessons] = useState<FeedLesson[]>([]);
   const [following, setFollowing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [arenaStats, setArenaStats] = useState<{
     solves: number;
     attempts: number;
@@ -118,11 +120,12 @@ function ProfilePage() {
   >([]);
 
   const reload = async () => {
+    setLoadFailed(false);
     try {
       await loadProfile();
     } catch (err) {
       console.error("Profile load failed", err);
-      toast.error("Could not load this profile. Please try again.");
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -279,17 +282,35 @@ function ProfilePage() {
         <div className="h-64 rounded-2xl bg-muted animate-pulse max-w-4xl mx-auto" />
       </div>
     );
+  if (loadFailed)
+    return (
+      <div className="max-w-xl mx-auto px-4 py-10">
+        <ErrorState
+          title="Couldn't load this profile"
+          description="Check your connection and try again."
+          onRetry={() => {
+            setLoading(true);
+            void reload();
+          }}
+        />
+      </div>
+    );
   if (!profile)
     return (
-      <div className="p-10 text-center text-muted-foreground">User @{username} not found.</div>
+      <div className="max-w-xl mx-auto px-4 py-10">
+        <EmptyState
+          title={`@${username} not found`}
+          description="This profile may have been removed or the username changed."
+        />
+      </div>
     );
 
   const isMe = user?.id === profile.id;
   const isTeacher = profile.account_type === "teacher";
   const isStudent = profile.account_type === "student";
   const meIsTeacher = meProfile?.account_type === "teacher";
-  const subjectList =
-    (profile.subjects && profile.subjects.length ? profile.subjects : profile.interests) ?? [];
+  const ownSubjects = toStringArray(profile.subjects);
+  const subjectList = ownSubjects.length ? ownSubjects : toStringArray(profile.interests);
   const rankTitle = computeRankTitle(arenaStats.xp);
   const accuracy = arenaStats.attempts
     ? Math.round((arenaStats.solves / arenaStats.attempts) * 100)
@@ -677,8 +698,11 @@ function ProfilePage() {
               {profile.teaching_philosophy && (
                 <InfoRow label="Teaching philosophy" value={profile.teaching_philosophy} />
               )}
-              {profile.certifications && profile.certifications.length > 0 && (
-                <InfoRow label="Certifications" value={profile.certifications.join(", ")} />
+              {toStringArray(profile.certifications).length > 0 && (
+                <InfoRow
+                  label="Certifications"
+                  value={toStringArray(profile.certifications).join(", ")}
+                />
               )}
               <InfoRow
                 label="Member since"
