@@ -31,6 +31,8 @@ const CATEGORIES = [
   { value: "suggestion", label: "Suggestion" },
   { value: "complaint", label: "Complaint" },
   { value: "praise", label: "Praise" },
+  { value: "copyright", label: "Copyright notice" },
+  { value: "safety", label: "Safety or abuse report" },
   { value: "other", label: "Other" },
 ];
 

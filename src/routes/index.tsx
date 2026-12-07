@@ -1,41 +1,42 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import {
-  ArrowRight,
-  BadgeCheck,
-  BookOpen,
-  CalendarCheck,
-  GraduationCap,
-  Library,
-  MessageCircle,
-  Search,
-  Swords,
-  Trophy,
-  Building2,
-} from "lucide-react";
+import { Check } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
-import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 import { LoadingState } from "@/components/states";
-import { Reveal } from "@/components/reveal";
+import { ArenaPreview } from "@/components/landing/arena-preview";
+import { FlipStudyCard, SchoolXpTier, TrustVisual } from "@/components/landing/showcase-visuals";
 
 export const Route = createFileRoute("/")({
   head: () => pageHead({ title: "Learn from real teachers. Practise. Compete.", path: "/" }),
   component: LandingPage,
 });
 
+const SUBJECTS = [
+  "Mathematics",
+  "Physics",
+  "Biology",
+  "Chemistry",
+  "Economics",
+  "Computer Science",
+  "Languages",
+];
+
+const primaryBtn =
+  "inline-flex h-12 items-center justify-center rounded-lg bg-[#15803d] px-6 text-base font-semibold text-white transition-colors hover:bg-[#166534] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d]";
+const secondaryBtn =
+  "inline-flex h-12 items-center justify-center rounded-lg border border-[#121212] bg-transparent px-6 text-base font-semibold text-[#121212] transition-colors hover:bg-[#121212] hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d]";
+
 function LandingPage() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
 
-  // Logged-in users see the dashboard, not the marketing landing.
+  // Signed-in users go to their dashboard; visitors see the page immediately (SEO, slow networks).
   useEffect(() => {
-    if (!loading && user) {
-      navigate({ to: "/dashboard-route", replace: true });
-    }
+    if (!loading && user) navigate({ to: "/dashboard-route", replace: true });
   }, [user, loading, navigate]);
 
-  // Show the landing immediately for visitors (slow networks, SEO); only signed-in users get the redirect spinner.
   if (user) {
     return (
       <div className="min-h-[50vh] grid place-items-center">
@@ -45,216 +46,178 @@ function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="bg-[#faf9f6] text-[#121212]">
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-background pointer-events-none" />
-        <div className="relative max-w-5xl mx-auto px-4 py-16 sm:py-24 text-center">
-          <div className="inline-flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-wider mb-5 px-3 py-1 rounded-full bg-primary-muted border border-primary/20">
-            <GraduationCap className="h-3 w-3" aria-hidden /> Learning for East Africa
-          </div>
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-display font-bold tracking-tight">
+      <section className="mx-auto grid max-w-[1200px] gap-12 px-4 pb-20 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[55fr_45fr] lg:gap-14 lg:pb-28 lg:pt-20">
+        <div className="min-w-0">
+          <p
+            style={{ "--i": 0 } as React.CSSProperties}
+            className="hero-in inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-[#e5e4df] bg-white px-4 py-1.5 text-sm font-medium text-[#525252]"
+          >
+            <span>Verified Teachers</span>
+            <span aria-hidden className="h-1 w-1 rounded-full bg-[#d97706]" />
+            <span>Community Study Hub</span>
+            <span aria-hidden className="h-1 w-1 rounded-full bg-[#d97706]" />
+            <span>The Arena</span>
+          </p>
+
+          <h1
+            style={{ "--i": 1 } as React.CSSProperties}
+            className="hero-in font-editorial mt-6 text-[clamp(2.6rem,6.2vw,4.75rem)] font-medium leading-[1.02] text-[#121212]"
+          >
             Learn from real teachers.
             <br />
-            <span className="bg-gradient-to-br from-primary to-primary-glow bg-clip-text pb-1 text-transparent inline-block">
-              Practise. Compete.
-            </span>
+            Practise. Compete.
           </h1>
-          <p className="text-muted-foreground mt-6 max-w-2xl mx-auto text-lg">
-            Find a verified teacher, study from notes and past papers shared by the community, and
-            sharpen your skills in the Arena, where your school climbs the table with you.
+
+          <p
+            style={{ "--i": 2 } as React.CSSProperties}
+            className="hero-in mt-6 max-w-[34rem] text-lg leading-relaxed text-[#525252]"
+          >
+            Book a verified teacher for one-to-one lessons, study from notes and past papers shared
+            by the community, and earn XP in the Arena for yourself and your school.
           </p>
-          <div className="mt-8 flex items-center justify-center gap-3 flex-wrap">
-            <Button asChild size="lg" className="gap-2">
-              <Link to="/find-teachers">
-                <Search className="h-4 w-4" aria-hidden /> Find a teacher
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="gap-2">
-              <Link to="/resources">
-                <Library className="h-4 w-4" aria-hidden /> Browse resources
-              </Link>
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground mt-6">
-            Already have an account?{" "}
-            <Link to="/auth" className="text-primary underline-offset-4 hover:underline">
-              Sign in
+
+          <div
+            style={{ "--i": 3 } as React.CSSProperties}
+            className="hero-in mt-8 flex flex-wrap gap-3"
+          >
+            <Link to="/auth" search={{ tab: "signup" }} className={primaryBtn}>
+              Start learning free
             </Link>
-          </p>
+            <Link to="/auth" search={{ tab: "signup" }} className={secondaryBtn}>
+              Apply to teach
+            </Link>
+          </div>
+
+          <div style={{ "--i": 4 } as React.CSSProperties} className="hero-in mt-10">
+            <p className="text-sm font-medium text-[#525252]">Find a teacher by subject</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {SUBJECTS.map((s) => (
+                <li key={s}>
+                  <Link
+                    to="/find-teachers"
+                    search={{ q: s }}
+                    className="inline-flex h-10 items-center rounded-full border border-[#e5e4df] bg-white px-4 text-[0.95rem] font-medium text-[#121212] transition-colors hover:border-[#15803d] hover:bg-[#e8f3ec] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d]"
+                  >
+                    {s}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div style={{ "--i": 2 } as React.CSSProperties} className="hero-in min-w-0 lg:pt-4">
+          <ArenaPreview />
         </div>
       </section>
 
-      {/* Three pillars */}
-      <section className="max-w-5xl mx-auto px-4 py-16">
-        <Reveal>
-          <h2 className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-center">
-            Everything you need to get ahead
-          </h2>
-          <p className="text-muted-foreground text-center mt-3 max-w-2xl mx-auto">
-            Three ways to learn, all in one place.
-          </p>
-        </Reveal>
+      {/* Feature showcase */}
+      <div className="border-t border-[#e5e4df]">
+        <FeatureRow
+          title="Teachers you can trust."
+          body="Every teacher with a tick has had their credentials checked by Leatha. Compare subjects, levels, languages and rates, then book a time from their real availability."
+          points={[
+            "Credentials reviewed before the verified badge appears",
+            "Book one-to-one lessons at times the teacher has opened up",
+          ]}
+          cta={{ to: "/find-teachers", label: "Find teachers" }}
+          visual={<TrustVisual />}
+        />
+        <FeatureRow
+          flip
+          tinted
+          title="Community notes & past papers."
+          body="Learners and teachers share notes, past papers and study guides. Each resource carries a quality score, so the most useful material rises to the top."
+          points={[
+            "Search by subject, level and exam board",
+            "Marking guides alongside questions, so you can check your own work",
+          ]}
+          cta={{ to: "/resources", label: "Browse resources" }}
+          visual={<FlipStudyCard />}
+        />
+        <FeatureRow
+          title="Lift your school in the Arena."
+          body="Solve a daily challenge and the XP counts twice: once for you and once for your school's place in the table. Small, steady practice moves a whole school up."
+          points={[
+            "Daily questions and open challenges across subjects",
+            "School standings update as students earn XP",
+          ]}
+          cta={{ to: "/arena/schools", label: "See school standings" }}
+          visual={<SchoolXpTier />}
+        />
+      </div>
 
-        <div className="grid md:grid-cols-3 gap-4 mt-12">
-          <Reveal>
-            <Pillar
-              icon={BadgeCheck}
-              title="Teachers you can trust"
-              text="Browse teachers by subject, level, language and price. A tick means Leatha has checked their credentials. Book a lesson when it suits you."
-              to="/find-teachers"
-              cta="Find teachers"
-            />
-          </Reveal>
-          <Reveal delay={0.08}>
-            <Pillar
-              icon={Library}
-              title="Resources from the community"
-              text="Notes, past papers and study guides shared by teachers and learners, with a quality score so the best material rises to the top."
-              to="/resources"
-              cta="Browse resources"
-            />
-          </Reveal>
-          <Reveal delay={0.16}>
-            <Pillar
-              icon={Swords}
-              title="The Arena"
-              text="Solve challenges, take on daily problems and battle other learners. Earn XP for yourself and for your school."
-              to="/arena"
-              cta="Enter the Arena"
-            />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="bg-surface border-y border-border">
-        <div className="max-w-5xl mx-auto px-4 py-16">
-          <Reveal>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-center">
-              How Leatha works
+      {/* Teacher recruitment */}
+      <section className="border-y border-[#e5e4df] bg-[#efede6]">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 py-16 sm:px-6 md:flex-row md:items-center md:justify-between md:py-20">
+          <div className="max-w-2xl">
+            <h2 className="font-editorial text-[clamp(2rem,4vw,3rem)] font-medium leading-tight">
+              Teach on Leatha.
             </h2>
-          </Reveal>
-          <div className="grid sm:grid-cols-3 gap-8 mt-12">
-            <Step icon={Search} title="Find your teacher">
-              Search by subject and level, compare teachers and book a time that works for you.
-            </Step>
-            <Step icon={MessageCircle} title="Learn and ask">
-              Study lessons and shared resources, and message teachers once you have an account.
-            </Step>
-            <Step icon={Trophy} title="Practise and rise">
-              Solve Arena challenges to build skills and lift your school up the rankings.
-            </Step>
+            <p className="mt-4 text-lg leading-relaxed text-[#525252]">
+              Qualified teachers can publish lessons, set their own rates and open the hours that
+              suit them. Verify your credentials once and earn a badge that learners can see on your
+              profile.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link to="/auth" search={{ tab: "signup" }} className={primaryBtn}>
+              Apply to teach
+            </Link>
+            <Link to="/find-teachers" className={secondaryBtn}>
+              See teacher profiles
+            </Link>
           </div>
         </div>
       </section>
-
-      {/* For teachers and schools */}
-      <section className="max-w-5xl mx-auto px-4 py-16">
-        <div className="grid md:grid-cols-2 gap-4">
-          <Reveal>
-            <div className="h-full rounded-xl border border-border bg-card p-6">
-              <CalendarCheck className="h-6 w-6 text-primary" aria-hidden />
-              <h3 className="font-display text-xl font-semibold mt-3">Teach on Leatha</h3>
-              <p className="text-sm text-muted-foreground mt-2">
-                Publish lessons, set your own rate and availability, and let learners find you.
-                Verified teachers get a tick on their profile.
-              </p>
-            </div>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <div className="h-full rounded-xl border border-border bg-card p-6">
-              <Building2 className="h-6 w-6 text-primary" aria-hidden />
-              <h3 className="font-display text-xl font-semibold mt-3">
-                Put your school on the board
-              </h3>
-              <p className="text-sm text-muted-foreground mt-2">
-                Schools are ranked by the XP their students earn in the Arena. See where yours
-                stands and help it climb.
-              </p>
-              <Link
-                to="/arena/schools"
-                className="mt-3 inline-flex items-center gap-1 text-sm text-primary hover:underline underline-offset-4"
-              >
-                See the school rankings <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="max-w-3xl mx-auto px-4 pb-20 text-center">
-        <BookOpen className="h-10 w-10 mx-auto text-primary mb-4" aria-hidden />
-        <h2 className="text-3xl sm:text-4xl font-display font-bold tracking-tight">
-          Start learning today
-        </h2>
-        <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
-          Create a free account to book teachers, save resources, chat and join the Arena.
-        </p>
-        <div className="mt-8">
-          <Button asChild size="lg" className="gap-2">
-            <Link to="/auth">Create your account</Link>
-          </Button>
-        </div>
-      </section>
-
-      <footer className="border-t border-border">
-        <div className="max-w-5xl mx-auto px-4 py-8 text-center text-xs text-muted-foreground">
-          <span className="font-display font-semibold text-foreground">Leatha</span> · Learn from
-          real teachers. Practise. Compete.
-        </div>
-      </footer>
     </div>
   );
 }
 
-function Pillar({
-  icon: Icon,
+function FeatureRow({
   title,
-  text,
-  to,
+  body,
+  points,
   cta,
+  visual,
+  flip,
+  tinted,
 }: {
-  icon: React.ElementType;
   title: string;
-  text: string;
-  to: "/find-teachers" | "/resources" | "/arena";
-  cta: string;
+  body: string;
+  points: string[];
+  cta: { to: "/find-teachers" | "/resources" | "/arena/schools"; label: string };
+  visual: React.ReactNode;
+  flip?: boolean;
+  tinted?: boolean;
 }) {
   return (
-    <div className="h-full rounded-xl border border-border bg-card p-6 hover:border-primary/40 transition-colors flex flex-col">
-      <div className="h-10 w-10 rounded-md bg-primary-muted text-primary grid place-items-center mb-3">
-        <Icon className="h-5 w-5" aria-hidden />
+    <section className={tinted ? "border-y border-[#e5e4df] bg-[#f5f4ef]" : ""}>
+      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:gap-16 md:py-24">
+        <div className={flip ? "md:order-2" : ""}>
+          <h2 className="font-editorial text-[clamp(2rem,4vw,3.1rem)] font-medium leading-[1.08]">
+            {title}
+          </h2>
+          <p className="mt-5 max-w-[32rem] text-lg leading-relaxed text-[#525252]">{body}</p>
+          <ul className="mt-6 max-w-[32rem] divide-y divide-[#e5e4df] border-y border-[#e5e4df]">
+            {points.map((p) => (
+              <li key={p} className="flex items-start gap-3 py-3 text-[1.02rem]">
+                <Check className="mt-1 h-4 w-4 shrink-0 text-[#15803d]" aria-hidden />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+          <Link
+            to={cta.to}
+            className="mt-6 inline-flex items-center text-base font-semibold text-[#15803d] underline underline-offset-4 hover:text-[#166534] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15803d]"
+          >
+            {cta.label}
+          </Link>
+        </div>
+        <div className={cn("min-w-0", flip && "md:order-1")}>{visual}</div>
       </div>
-      <h3 className="font-semibold">{title}</h3>
-      <p className="text-sm text-muted-foreground mt-1.5 flex-1">{text}</p>
-      <Link
-        to={to}
-        className="mt-4 inline-flex items-center gap-1 text-sm text-primary hover:underline underline-offset-4"
-      >
-        {cta} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-      </Link>
-    </div>
-  );
-}
-
-function Step({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: React.ElementType;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Reveal className="text-center">
-      <div className="h-12 w-12 rounded-full bg-primary text-primary-foreground grid place-items-center mx-auto">
-        <Icon className="h-5 w-5" aria-hidden />
-      </div>
-      <h3 className="mt-4 font-semibold text-lg">{title}</h3>
-      <p className="text-sm text-muted-foreground mt-2">{children}</p>
-    </Reveal>
+    </section>
   );
 }

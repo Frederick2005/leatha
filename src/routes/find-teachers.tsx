@@ -32,6 +32,9 @@ export const Route = createFileRoute("/find-teachers")({
         "Browse verified teachers by subject, level, language, price and rating. Book a lesson that suits you.",
       path: "/find-teachers",
     }),
+  validateSearch: (s: Record<string, unknown>): { q?: string } => ({
+    q: typeof s.q === "string" && s.q.trim() ? s.q.slice(0, 80) : undefined,
+  }),
   component: FindTeachersPage,
 });
 
@@ -64,9 +67,10 @@ const PAGE_SIZE = 12;
 function FindTeachersPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const initial = Route.useSearch();
   const [rows, setRows] = useState<DirectoryRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initial.q ?? "");
   const [subject, setSubject] = useState("all");
   const [level, setLevel] = useState("all");
   const [language, setLanguage] = useState("all");

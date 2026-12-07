@@ -4,6 +4,8 @@
 @import "tw-animate-css";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/figtree";
 
 @custom-variant dark (&:is(.dark *));
 /* ============================================================
@@ -764,4 +766,84 @@
 }
 .dark {
   --destructive: oklch(0.5 0.2 25);
+}
+
+
+/* ============================================================
+   PUBLIC SURFACE — warm paper palette for signed-out visitors.
+   Re-points the shared tokens, so every public page (landing,
+   find teachers, resources, schools, legal) picks it up.
+   Light only; signed-in routes keep the user's chosen theme.
+   ============================================================ */
+.pub {
+  color-scheme: light;
+  --pub-paper: #faf9f6;
+  --pub-card: #ffffff;
+  --pub-ink: #121212;
+  --pub-slate: #525252;
+  --pub-line: #e5e4df;
+  --pub-emerald: #15803d;
+  --pub-emerald-deep: #166534;
+  --pub-emerald-tint: #e8f3ec;
+  --pub-amber: #d97706;
+  --pub-amber-ink: #92400e;
+  --pub-amber-tint: #fdf1de;
+
+  --background: var(--pub-paper);
+  --foreground: var(--pub-ink);
+  --surface: #f4f3ee;
+  --surface-elevated: var(--pub-card);
+  --card: var(--pub-card);
+  --card-foreground: var(--pub-ink);
+  --popover: var(--pub-card);
+  --popover-foreground: var(--pub-ink);
+  --secondary: #f1f0ea;
+  --secondary-foreground: var(--pub-ink);
+  --muted: #f1f0ea;
+  --muted-foreground: var(--pub-slate);
+  --accent: #efeee8;
+  --accent-foreground: var(--pub-ink);
+  --border: var(--pub-line);
+  --input: var(--pub-line);
+  --primary: var(--pub-emerald);
+  --primary-foreground: #ffffff;
+  --primary-muted: var(--pub-emerald-tint);
+  --ring: var(--pub-emerald);
+  background: var(--pub-paper);
+  color: var(--pub-ink);
+  font-family: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Editorial display face: used for headlines on public and legal pages. */
+.font-editorial {
+  font-family: "Newsreader Variable", "Newsreader", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  font-variation-settings: normal;
+  letter-spacing: -0.015em;
+}
+
+.pub .font-display {
+  font-family: "Newsreader Variable", "Newsreader", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+}
+
+/* Landing hero entrance: CSS only, so content is visible before JavaScript loads. */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-in {
+  animation: hero-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-in {
+    animation: none;
+  }
 }

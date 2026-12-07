@@ -20,7 +20,13 @@ export const Route = createFileRoute("/auth")({
       path: "/auth",
       noindex: true,
     }),
-  validateSearch: (s) => z.object({ redirect: z.string().optional() }).parse(s),
+  validateSearch: (s) =>
+    z
+      .object({
+        redirect: z.string().optional(),
+        tab: z.enum(["login", "signup"]).optional().catch(undefined),
+      })
+      .parse(s),
   component: AuthPage,
 });
 
@@ -53,7 +59,7 @@ function AuthPage() {
     search.redirect && search.redirect.startsWith("/") && !search.redirect.startsWith("/auth")
       ? search.redirect
       : "/dashboard-route";
-  const [tab, setTab] = useState<"login" | "signup">("login");
+  const [tab, setTab] = useState<"login" | "signup">(search.tab ?? "login");
   const [busy, setBusy] = useState(false);
 
   // Login form

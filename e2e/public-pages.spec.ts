@@ -31,15 +31,19 @@ test("skip link is first tab stop and targets main", async ({ page }) => {
   await expect(page.locator("main#main")).toHaveCount(1);
 });
 
-test("self-hosted Inter font loads", async ({ page }) => {
+test("self-hosted public fonts load (Figtree UI, Newsreader display)", async ({ page }) => {
   const fonts: string[] = [];
   page.on("response", (r) => {
     if (/\.woff2?(\?|$)/.test(r.url())) fonts.push(r.url());
   });
   await page.goto("/");
   await page.waitForTimeout(1500);
-  expect(fonts.some((u) => /inter/i.test(u))).toBeTruthy();
-  expect(await page.evaluate(() => document.fonts.check("16px 'Inter Variable'"))).toBeTruthy();
+  expect(fonts.some((u) => /figtree/i.test(u))).toBeTruthy();
+  expect(fonts.some((u) => /newsreader/i.test(u))).toBeTruthy();
+  expect(await page.evaluate(() => document.fonts.check("16px 'Figtree Variable'"))).toBeTruthy();
+  expect(
+    await page.evaluate(() => document.fonts.check("16px 'Newsreader Variable'")),
+  ).toBeTruthy();
 });
 
 test("find teachers shows filters and a non-blank state", async ({ page }) => {
