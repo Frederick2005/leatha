@@ -112,7 +112,7 @@ test("mobile menu opens and lists the four links", async ({ page }) => {
   }
 });
 
-test("primary-coloured text keeps 4.5:1 contrast on every public surface tint", async ({
+test("brand and status text keeps 4.5:1 contrast on every public surface tint", async ({
   page,
 }) => {
   await page.goto("/terms");
@@ -126,23 +126,27 @@ test("primary-coloured text keeps 4.5:1 contrast on every public surface tint", 
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
     const host = document.querySelector(".pub") as HTMLElement;
-    return [
-      "bg-primary-muted",
-      "bg-muted",
-      "bg-secondary",
-      "bg-card",
-      "bg-accent",
-      "bg-background",
-    ].map((bg) => {
-      const el = document.createElement("span");
-      el.className = `text-primary ${bg}`;
-      el.textContent = "AB";
-      host.appendChild(el);
-      const cs = getComputedStyle(el);
-      const [a, b] = [lum(cs.color), lum(cs.backgroundColor)].sort((x, y) => y - x);
-      el.remove();
-      return { bg, ratio: (a + 0.05) / (b + 0.05) };
-    });
+    const out: { name: string; ratio: number }[] = [];
+    for (const fg of ["text-primary", "text-success", "text-warning", "text-destructive"]) {
+      for (const bg of [
+        "bg-primary-muted",
+        "bg-muted",
+        "bg-secondary",
+        "bg-card",
+        "bg-accent",
+        "bg-background",
+      ]) {
+        const el = document.createElement("span");
+        el.className = `${fg} ${bg}`;
+        el.textContent = "AB";
+        host.appendChild(el);
+        const cs = getComputedStyle(el);
+        const [a, b] = [lum(cs.color), lum(cs.backgroundColor)].sort((x, y) => y - x);
+        el.remove();
+        out.push({ name: `${fg} on ${bg}`, ratio: (a + 0.05) / (b + 0.05) });
+      }
+    }
+    return out;
   });
-  for (const r of ratios) expect(r.ratio, r.bg).toBeGreaterThanOrEqual(4.5);
+  for (const r of ratios) expect(r.ratio, r.name).toBeGreaterThanOrEqual(4.5);
 });

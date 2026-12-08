@@ -808,6 +808,13 @@
   --primary-foreground: #ffffff;
   --primary-muted: var(--pub-emerald-tint);
   --ring: var(--pub-emerald);
+  /* Status colours tuned for light surfaces (>= 4.5:1 as text on card, paper and tints). */
+  --success: #166534;
+  --success-foreground: #ffffff;
+  --warning: #92400e;
+  --warning-foreground: #ffffff;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
   background: var(--pub-paper);
   color: var(--pub-ink);
   font-family: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, sans-serif;
