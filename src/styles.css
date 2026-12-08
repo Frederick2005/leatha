@@ -768,7 +768,6 @@
   --destructive: oklch(0.5 0.2 25);
 }
 
-
 /* ============================================================
    PUBLIC SURFACE — warm paper palette for signed-out visitors.
    Re-points the shared tokens, so every public page (landing,
@@ -846,4 +845,10 @@
   .hero-in {
     animation: none;
   }
+}
+
+/* Brand emerald (#15803d) is right for fills but 4.4:1 as text on pale tints.
+   Use the deeper emerald whenever primary is used as text on the public surface. */
+.pub .text-primary {
+  color: var(--pub-emerald-deep);
 }

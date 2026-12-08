@@ -111,3 +111,38 @@ test("mobile menu opens and lists the four links", async ({ page }) => {
     await expect(menu.getByRole("link", { name })).toBeVisible();
   }
 });
+
+test("primary-coloured text keeps 4.5:1 contrast on every public surface tint", async ({
+  page,
+}) => {
+  await page.goto("/terms");
+  await page.waitForLoadState("networkidle");
+  const ratios = await page.evaluate(() => {
+    const lum = (rgb: string) => {
+      const [r, g, b] = (rgb.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+        const c = Number(v) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const host = document.querySelector(".pub") as HTMLElement;
+    return [
+      "bg-primary-muted",
+      "bg-muted",
+      "bg-secondary",
+      "bg-card",
+      "bg-accent",
+      "bg-background",
+    ].map((bg) => {
+      const el = document.createElement("span");
+      el.className = `text-primary ${bg}`;
+      el.textContent = "AB";
+      host.appendChild(el);
+      const cs = getComputedStyle(el);
+      const [a, b] = [lum(cs.color), lum(cs.backgroundColor)].sort((x, y) => y - x);
+      el.remove();
+      return { bg, ratio: (a + 0.05) / (b + 0.05) };
+    });
+  });
+  for (const r of ratios) expect(r.ratio, r.bg).toBeGreaterThanOrEqual(4.5);
+});
