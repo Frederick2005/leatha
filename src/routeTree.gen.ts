@@ -40,7 +40,9 @@ import { Route as ArenaRouteImport } from './routes/arena'
 import { Route as AppointmentsRouteImport } from './routes/appointments'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SuggestionsIndexRouteImport } from './routes/suggestions.index'
 import { Route as ArenaIndexRouteImport } from './routes/arena.index'
+import { Route as AppointmentsIndexRouteImport } from './routes/appointments.index'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as TeacherProfileRouteImport } from './routes/teacher.profile'
 import { Route as TeacherEarningsRouteImport } from './routes/teacher.earnings'
@@ -220,10 +222,20 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SuggestionsIndexRoute = SuggestionsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SuggestionsRoute,
+} as any)
 const ArenaIndexRoute = ArenaIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => ArenaRoute,
+} as any)
+const AppointmentsIndexRoute = AppointmentsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppointmentsRoute,
 } as any)
 const UUsernameRoute = UUsernameRouteImport.update({
   id: '/u/$username',
@@ -392,7 +404,9 @@ export interface FileRoutesByFullPath {
   '/teacher/earnings': typeof TeacherEarningsRoute
   '/teacher/profile': typeof TeacherProfileRoute
   '/u/$username': typeof UUsernameRoute
+  '/appointments/': typeof AppointmentsIndexRoute
   '/arena/': typeof ArenaIndexRoute
+  '/suggestions/': typeof SuggestionsIndexRoute
   '/arena/battles/$id': typeof ArenaBattlesIdRoute
   '/arena/challenges/$slug': typeof ArenaChallengesSlugRoute
   '/lessons/$lessonId/diff': typeof LessonsLessonIdDiffRoute
@@ -401,7 +415,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/appointments': typeof AppointmentsRouteWithChildren
   '/auth': typeof AuthRoute
   '/chat': typeof ChatRoute
   '/cookies': typeof CookiesRoute
@@ -425,7 +438,6 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/student': typeof StudentRoute
   '/student-route': typeof StudentRouteRoute
-  '/suggestions': typeof SuggestionsRouteWithChildren
   '/teacher': typeof TeacherRouteWithChildren
   '/teacher-route': typeof TeacherRouteRoute
   '/terms': typeof TermsRoute
@@ -448,7 +460,9 @@ export interface FileRoutesByTo {
   '/teacher/earnings': typeof TeacherEarningsRoute
   '/teacher/profile': typeof TeacherProfileRoute
   '/u/$username': typeof UUsernameRoute
+  '/appointments': typeof AppointmentsIndexRoute
   '/arena': typeof ArenaIndexRoute
+  '/suggestions': typeof SuggestionsIndexRoute
   '/arena/battles/$id': typeof ArenaBattlesIdRoute
   '/arena/challenges/$slug': typeof ArenaChallengesSlugRoute
   '/lessons/$lessonId/diff': typeof LessonsLessonIdDiffRoute
@@ -506,7 +520,9 @@ export interface FileRoutesById {
   '/teacher/earnings': typeof TeacherEarningsRoute
   '/teacher/profile': typeof TeacherProfileRoute
   '/u/$username': typeof UUsernameRoute
+  '/appointments/': typeof AppointmentsIndexRoute
   '/arena/': typeof ArenaIndexRoute
+  '/suggestions/': typeof SuggestionsIndexRoute
   '/arena/battles/$id': typeof ArenaBattlesIdRoute
   '/arena/challenges/$slug': typeof ArenaChallengesSlugRoute
   '/lessons/$lessonId/diff': typeof LessonsLessonIdDiffRoute
@@ -565,7 +581,9 @@ export interface FileRouteTypes {
     | '/teacher/earnings'
     | '/teacher/profile'
     | '/u/$username'
+    | '/appointments/'
     | '/arena/'
+    | '/suggestions/'
     | '/arena/battles/$id'
     | '/arena/challenges/$slug'
     | '/lessons/$lessonId/diff'
@@ -574,7 +592,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
-    | '/appointments'
     | '/auth'
     | '/chat'
     | '/cookies'
@@ -598,7 +615,6 @@ export interface FileRouteTypes {
     | '/settings'
     | '/student'
     | '/student-route'
-    | '/suggestions'
     | '/teacher'
     | '/teacher-route'
     | '/terms'
@@ -621,7 +637,9 @@ export interface FileRouteTypes {
     | '/teacher/earnings'
     | '/teacher/profile'
     | '/u/$username'
+    | '/appointments'
     | '/arena'
+    | '/suggestions'
     | '/arena/battles/$id'
     | '/arena/challenges/$slug'
     | '/lessons/$lessonId/diff'
@@ -678,7 +696,9 @@ export interface FileRouteTypes {
     | '/teacher/earnings'
     | '/teacher/profile'
     | '/u/$username'
+    | '/appointments/'
     | '/arena/'
+    | '/suggestions/'
     | '/arena/battles/$id'
     | '/arena/challenges/$slug'
     | '/lessons/$lessonId/diff'
@@ -943,12 +963,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/suggestions/': {
+      id: '/suggestions/'
+      path: '/'
+      fullPath: '/suggestions/'
+      preLoaderRoute: typeof SuggestionsIndexRouteImport
+      parentRoute: typeof SuggestionsRoute
+    }
     '/arena/': {
       id: '/arena/'
       path: '/'
       fullPath: '/arena/'
       preLoaderRoute: typeof ArenaIndexRouteImport
       parentRoute: typeof ArenaRoute
+    }
+    '/appointments/': {
+      id: '/appointments/'
+      path: '/'
+      fullPath: '/appointments/'
+      preLoaderRoute: typeof AppointmentsIndexRouteImport
+      parentRoute: typeof AppointmentsRoute
     }
     '/u/$username': {
       id: '/u/$username'
@@ -1116,10 +1150,12 @@ declare module '@tanstack/react-router' {
 
 interface AppointmentsRouteChildren {
   AppointmentsIdRoute: typeof AppointmentsIdRoute
+  AppointmentsIndexRoute: typeof AppointmentsIndexRoute
 }
 
 const AppointmentsRouteChildren: AppointmentsRouteChildren = {
   AppointmentsIdRoute: AppointmentsIdRoute,
+  AppointmentsIndexRoute: AppointmentsIndexRoute,
 }
 
 const AppointmentsRouteWithChildren = AppointmentsRoute._addFileChildren(
@@ -1189,11 +1225,13 @@ const MessagesRouteWithChildren = MessagesRoute._addFileChildren(
 interface SuggestionsRouteChildren {
   SuggestionsIdRoute: typeof SuggestionsIdRoute
   SuggestionsNewRoute: typeof SuggestionsNewRoute
+  SuggestionsIndexRoute: typeof SuggestionsIndexRoute
 }
 
 const SuggestionsRouteChildren: SuggestionsRouteChildren = {
   SuggestionsIdRoute: SuggestionsIdRoute,
   SuggestionsNewRoute: SuggestionsNewRoute,
+  SuggestionsIndexRoute: SuggestionsIndexRoute,
 }
 
 const SuggestionsRouteWithChildren = SuggestionsRoute._addFileChildren(
