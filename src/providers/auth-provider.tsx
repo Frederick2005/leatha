@@ -9,6 +9,12 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  buildPreviewIdentity,
+  getPreviewRole,
+  isPreviewAuthAllowed,
+  type PreviewRole,
+} from "@/lib/preview-auth";
 
 export interface ProfileRow {
   id: string;
@@ -55,6 +61,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [roles, setRoles] = useState<AppRole[]>([]);
   const [loading, setLoading] = useState(true);
+  // Set after mount (never during server render) so server and client markup match.
+  const [previewRole, setPreviewRole] = useState<PreviewRole | null>(null);
+  useEffect(() => {
+    if (isPreviewAuthAllowed()) setPreviewRole(getPreviewRole());
+  }, []);
 
   const loadProfileAndRoles = useCallback(async (userId: string) => {
     try {
@@ -197,6 +208,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(() => {
+    if (previewRole) {
+      const p = buildPreviewIdentity(previewRole);
+      const admin = previewRole === "admin";
+      return {
+        session: null,
+        user: p.user,
+        profile: p.profile,
+        roles: p.roles,
+        isAdmin: admin,
+        isSuperAdmin: admin,
+        isModerator: false,
+        isModOrAdmin: admin,
+        loading: false,
+        refreshProfile,
+        signOut,
+      };
+    }
     const isSuperAdmin = roles.includes("super_admin");
     const isAdmin = isSuperAdmin || roles.includes("admin");
     const isModerator = roles.includes("moderator");
@@ -213,9 +241,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshProfile,
       signOut,
     };
-  }, [session, profile, roles, loading, refreshProfile, signOut]);
+  }, [previewRole, session, profile, roles, loading, refreshProfile, signOut]);
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      {previewRole && (
+        <div
+          role="status"
+          className="fixed bottom-3 left-3 z-[100] rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-black shadow-lg"
+        >
+          Preview mode: made-up {previewRole}, no real data
+        </div>
+      )}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
