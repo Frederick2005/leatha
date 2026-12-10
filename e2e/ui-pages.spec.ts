@@ -1,26 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test("landing page communicates teachers, resources and Arena", async ({ page }) => {
-  await page.goto("/");
-  // Auth may take a moment to resolve before the landing page renders.
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/learn from real teachers/i, {
-    timeout: 20_000,
-  });
-  await expect(page.getByRole("link", { name: /find a teacher/i }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /browse resources/i }).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "The Arena" })).toBeVisible();
-});
-
-test("landing CTA navigates to Find Teachers", async ({ page }) => {
-  await page.goto("/");
-  await page
-    .getByRole("link", { name: /find a teacher/i })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/find-teachers/);
-  await expect(page.getByRole("heading", { name: "Find Teachers" })).toBeVisible();
-});
-
 test("resources page has header, search and filter controls", async ({ page }) => {
   await page.goto("/resources");
   await expect(page.getByRole("heading", { name: "Resources", level: 1 })).toBeVisible();

@@ -56,6 +56,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import { NotificationBell } from "@/components/notification-bell";
 import { BackForwardNav } from "@/components/back-forward-nav";
+import { PublicShell } from "@/components/public-shell";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const baseNav = [
@@ -139,6 +140,14 @@ export function AppShell() {
   // teachers: keep everything.
   const navItems = baseNav.filter((n) => (isStudent ? n.to !== "/documents" : true));
 
+  // Signed-out visitors get a clean top-bar layout with no sidebar. While auth is still
+  // resolving we only do this on the landing page (which redirects signed-in users anyway),
+  // so signed-in users never see their sidebar flash into a top bar on other pages.
+  const usePublicShell =
+    (!user && !loading) ||
+    (!user && location.pathname === "/") ||
+    (!user && location.pathname === "/auth");
+
   const NavRow = ({
     to,
     label,
@@ -186,6 +195,14 @@ export function AppShell() {
       </Tooltip>
     );
   };
+
+  if (usePublicShell) {
+    return (
+      <TooltipProvider delayDuration={200}>
+        <PublicShell />
+      </TooltipProvider>
+    );
+  }
 
   return (
     <TooltipProvider delayDuration={200}>
