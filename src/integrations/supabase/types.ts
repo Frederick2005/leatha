@@ -2353,6 +2353,10 @@ export type Database = {
       is_mod_or_admin: { Args: { _user_id: string }; Returns: boolean };
       is_super_admin: { Args: { _user_id: string }; Returns: boolean };
       record_custom_option: { Args: { p_category: string; p_value: string }; Returns: string };
+      search_school_directory: {
+        Args: { p_query: string; p_level?: string; p_limit?: number };
+        Returns: { id: string; name: string; district: string | null; level: string }[];
+      };
     };
     Enums: {
       app_role: "user" | "moderator" | "admin" | "super_admin";

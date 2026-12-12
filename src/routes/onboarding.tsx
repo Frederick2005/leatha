@@ -1,3 +1,6 @@
+import { SchoolPicker } from "@/components/school-picker";
+import { SubjectPicker } from "@/components/subject-picker";
+import { POPULAR_SUBJECTS } from "@/lib/uganda-subjects";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -30,22 +33,6 @@ export const Route = createFileRoute("/onboarding")({
 
 const GRADES = ["S1", "S2", "S3", "S4", "S5", "S6", "University", "Other"];
 const EXPERIENCE = ["Just starting", "1-5 years", "6-10 years", "10+ years"];
-const SUBJECTS = [
-  "Mathematics",
-  "Physics",
-  "Chemistry",
-  "Biology",
-  "English",
-  "Literature",
-  "History",
-  "Geography",
-  "Computer Studies",
-  "Commerce",
-  "Economics",
-  "Agriculture",
-  "Art",
-  "Music",
-];
 
 type AccountType = "student" | "teacher";
 
@@ -349,16 +336,17 @@ function Onboarding() {
                     <label className="text-sm font-medium">
                       {accountType === "teacher" ? "School or institution" : "Your school"}
                     </label>
-                    <Input
-                      value={school}
-                      onChange={(e) => setSchool(e.target.value.slice(0, 120))}
-                      className="mt-1.5"
-                      placeholder={
-                        accountType === "teacher"
-                          ? "Where do you teach?"
-                          : "e.g. Makerere College School"
-                      }
-                    />
+                    <div className="mt-1.5">
+                      <SchoolPicker
+                        value={school}
+                        onChange={setSchool}
+                        placeholder={
+                          accountType === "teacher"
+                            ? "Search where you teach"
+                            : "Search your school"
+                        }
+                      />
+                    </div>
                   </div>
 
                   {accountType === "student" && (
@@ -397,7 +385,7 @@ function Onboarding() {
                     </label>
                     <p className="text-xs text-muted-foreground mt-0.5">Select at least one</p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {SUBJECTS.map((s) => (
+                      {POPULAR_SUBJECTS.map((s) => (
                         <Pill
                           key={s}
                           selected={subjects.includes(s)}
@@ -406,6 +394,20 @@ function Onboarding() {
                           {s}
                         </Pill>
                       ))}
+                    </div>
+                    <div className="mt-3">
+                      <SubjectPicker
+                        value={subjects}
+                        onChange={setSubjects}
+                        initialLevel={
+                          grade === "S5" || grade === "S6"
+                            ? "a_level"
+                            : ["S1", "S2", "S3", "S4"].includes(grade)
+                              ? "o_level"
+                              : "all"
+                        }
+                        placeholder="Find more subjects"
+                      />
                     </div>
                   </div>
 

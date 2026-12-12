@@ -38,9 +38,28 @@ export function getPreviewRole(): PreviewRole {
   return "student";
 }
 
+const INCOMPLETE_KEY = "leatha_preview_incomplete";
+
+/** `?previewIncomplete=1` shows the made-up user as not yet onboarded (to test sign-up steps). */
+export function getPreviewIncomplete(): boolean {
+  try {
+    const v = new URLSearchParams(window.location.search).get("previewIncomplete");
+    if (v === "1" || v === "0") {
+      sessionStorage.setItem(INCOMPLETE_KEY, v);
+      return v === "1";
+    }
+    return sessionStorage.getItem(INCOMPLETE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 const PREVIEW_ID = "00000000-0000-4000-8000-000000000001";
 
-export function buildPreviewIdentity(role: PreviewRole): {
+export function buildPreviewIdentity(
+  role: PreviewRole,
+  incomplete = false,
+): {
   user: User;
   profile: ProfileRow;
   roles: AppRole[];
@@ -66,8 +85,8 @@ export function buildPreviewIdentity(role: PreviewRole): {
       theme: "blue",
       dark_mode: false,
       account_type: role === "admin" ? "administrator" : role === "teacher" ? "teacher" : "student",
-      school: "Preview School",
-      has_completed_onboarding: true,
+      school: incomplete ? null : "Preview School",
+      has_completed_onboarding: !incomplete,
       points: 0,
       lesson_count: 0,
       fork_received_count: 0,

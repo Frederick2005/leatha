@@ -1,3 +1,5 @@
+import { SECONDARY_SUBJECT_NAMES } from "@/lib/uganda-subjects";
+
 /** Shared vocabulary for teachers, resources and learner interests. */
 export const LEVELS = [
   "Primary",
@@ -23,17 +25,5 @@ export const RESOURCE_TYPES = [
 export const resourceTypeLabel = (v: string) =>
   RESOURCE_TYPES.find((t) => t.value === v)?.label ?? "Resource";
 
-export const COMMON_SUBJECTS = [
-  "Mathematics",
-  "English",
-  "Physics",
-  "Chemistry",
-  "Biology",
-  "Geography",
-  "History",
-  "Economics",
-  "ICT",
-  "Literature",
-  "Entrepreneurship",
-  "Agriculture",
-];
+/** Subject names for filters. The list itself lives in uganda-subjects.ts. */
+export const COMMON_SUBJECTS: string[] = SECONDARY_SUBJECT_NAMES;
