@@ -1,3 +1,4 @@
+import { SubjectPicker } from "@/components/subject-picker";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -23,17 +24,6 @@ export const Route = createFileRoute("/teacher/profile")({
     </RequireAuth>
   ),
 });
-
-const SEED_SUBJECTS = [
-  "Mathematics",
-  "Physics",
-  "Chemistry",
-  "Biology",
-  "English",
-  "Programming",
-  "History",
-  "Geography",
-];
 
 function TeacherProfileEdit() {
   const { user, profile } = useAuth();
@@ -99,11 +89,6 @@ function TeacherProfileEdit() {
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
-
-  const addSubject = (v: string) => {
-    if (v && !subjects.includes(v)) setSubjects((s) => [...s, v]);
-  };
-  const removeSubject = (v: string) => setSubjects((s) => s.filter((x) => x !== v));
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -221,25 +206,7 @@ function TeacherProfileEdit() {
 
         <div className="space-y-1.5">
           <Label>Subjects taught</Label>
-          <DynamicSelect
-            category="subject"
-            value=""
-            onChange={addSubject}
-            options={SEED_SUBJECTS}
-            placeholder="Add a subject…"
-          />
-          {subjects.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-2">
-              {subjects.map((s) => (
-                <Badge key={s} variant="secondary" className="gap-1">
-                  {s}
-                  <button type="button" onClick={() => removeSubject(s)} aria-label={`Remove ${s}`}>
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              ))}
-            </div>
-          )}
+          <SubjectPicker value={subjects} onChange={setSubjects} />
         </div>
 
         <div className="space-y-1.5">

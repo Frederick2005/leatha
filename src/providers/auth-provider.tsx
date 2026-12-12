@@ -11,6 +11,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import {
   buildPreviewIdentity,
+  getPreviewIncomplete,
   getPreviewRole,
   isPreviewAuthAllowed,
   type PreviewRole,
@@ -209,7 +210,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthContextValue>(() => {
     if (previewRole) {
-      const p = buildPreviewIdentity(previewRole);
+      const p = buildPreviewIdentity(previewRole, getPreviewIncomplete());
       const admin = previewRole === "admin";
       return {
         session: null,

@@ -22,6 +22,7 @@ import { CardGridSkeleton, EmptyState, ErrorState } from "@/components/states";
 import { BookingModal, type TeacherWithProfile } from "@/components/booking-modal";
 import { tierName } from "@/lib/ratingClient";
 import { LANGUAGES, LEVELS } from "@/lib/taxonomy";
+import { findSubject, normalizeSubjects } from "@/lib/uganda-subjects";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/find-teachers")({
@@ -100,7 +101,9 @@ function FindTeachersPage() {
 
   const subjects = useMemo(() => {
     const counts: Record<string, number> = {};
-    rows.forEach((t) => (t.subjects ?? []).forEach((s) => (counts[s] = (counts[s] ?? 0) + 1)));
+    rows.forEach((t) =>
+      normalizeSubjects(t.subjects ?? []).forEach((s) => (counts[s] = (counts[s] ?? 0) + 1)),
+    );
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
   }, [rows]);
 
@@ -108,7 +111,7 @@ function FindTeachersPage() {
     const q = search.trim().toLowerCase();
     const price = maxPrice ? Number(maxPrice) * 100 : null;
     const list = rows.filter((t) => {
-      if (subject !== "all" && !(t.subjects ?? []).includes(subject)) return false;
+      if (subject !== "all" && !normalizeSubjects(t.subjects ?? []).includes(subject)) return false;
       if (level !== "all" && !(t.levels ?? []).includes(level)) return false;
       if (language !== "all" && !(t.languages ?? []).includes(language)) return false;
       if (verifiedOnly && !t.is_verified) return false;
@@ -116,7 +119,9 @@ function FindTeachersPage() {
       if (Number(minRating) > 0 && Number(t.rating_avg) < Number(minRating)) return false;
       if (price !== null && t.hourly_rate_cents > price) return false;
       if (q) {
-        const hay = `${t.display_name ?? ""} ${t.username} ${(t.subjects ?? []).join(" ")} ${t.school ?? ""}`;
+        const names = normalizeSubjects(t.subjects ?? []);
+        const aliases = names.flatMap((n) => findSubject(n)?.aliases ?? []);
+        const hay = `${t.display_name ?? ""} ${t.username} ${[...(t.subjects ?? []), ...names, ...aliases].join(" ")} ${t.school ?? ""}`;
         if (!hay.toLowerCase().includes(q)) return false;
       }
       return true;
